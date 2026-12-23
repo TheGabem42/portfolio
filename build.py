@@ -135,6 +135,28 @@ def burnin_figure():
 FIGURES = {"safety": safety_figure, "burnin": burnin_figure}
 
 
+def gen_row(shots_in_row, shape, where, up=""):
+    figs = "".join(f"<figure>{pic(code, d, where, up)}<figcaption><b>{gen}</b>{d}</figcaption></figure>"
+                   for gen, code, d in shots_in_row)
+    return f'<div class="gens {shape} n{len(shots_in_row)}">{figs}</div>'
+
+
+def evo_compare(where):
+    return "".join(f'<div class="compare"><h2>{title}</h2>{gen_row(row, shape, where, "../")}</div>'
+                   for title, shape, row in C.EVO_COMPARE)
+
+
+def evo_specs(where):
+    rows = "".join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>' for a, b, c, d in C.EVO_SPECS)
+    return ('<div class="compare"><h2>What changed</h2><div class="specs"><table>'
+            '<thead><tr><td></td><th scope="col">Gen 0<span>as found, 2023</span></th><th scope="col">Gen 1<span>2023 to 2024</span></th>'
+            f'<th scope="col">Gen 2<span>fall 2024</span></th></tr></thead><tbody>{rows}</tbody></table></div>'
+            f"<p>{C.EVO_SAME}</p></div>")
+
+
+BLOCKS = {"@specs": evo_specs, "@compare": evo_compare}
+
+
 # ------------------------------------------------------------- project pages
 def boards_as_projects():
     out = []
@@ -171,7 +193,7 @@ def project_pages():
         for i, p in enumerate(ps):
             path = f'projects/{p["slug"]}.html'
             facts = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in p["facts"])
-            secs = [f"<section><h2>{h}</h2><div>{body_html(b)}</div></section>" for h, b in p["sections"]]
+            secs = [BLOCKS[h](path) if h in BLOCKS else f"<section><h2>{h}</h2><div>{body_html(b)}</div></section>" for h, b in p["sections"]]
             if p.get("figure"):
                 secs.insert(1, FIGURES[p["figure"]]())  # after "Why"
             rest = "".join(pic(f'{p["code"]}{"abcdefgh"[k]}', d, path, "../") for k, d in enumerate(p["pics"]) if k)
@@ -180,7 +202,7 @@ def project_pages():
 <div class="band"><div class="wrap"><div><a class="back" href="../index.html#{ch}">Back to {c["title"]}</a><h1>{p["title"]}</h1><p class="intro">{p["lede"]}</p></div>
 {first_pic(p, "../")}</div></div>
 <div class="wrap">{f'<dl class="facts">{facts}</dl>' if facts else ""}
-<div class="story">{"".join(secs)}<div class="gallery">{rest}</div></div></div>
+<div class="story">{"".join(secs)}{f'<div class="gallery">{rest}</div>' if rest else ""}</div></div>
 </article>
 <div class="next"><div class="wrap"><a href="../index.html#{ch}">Back to {c["title"]}</a>{nxt}</div></div>""", f"project {ch}")
 
@@ -242,7 +264,9 @@ def home():
     team = '<div class="gallery">' + pic("2b", "The electrical team standing on the campus steps", "index.html") + pic("2c", "The electrical team having fun on the campus steps", "index.html") + "</div>"
     fsae = chapter("fsae", block("Three seasons", timeline)
                    + block("The team", team)
-                   + block("Projects", tiles(["safety-board", "high-voltage-board", "fsae-michigan", "80-volt-retrofit", "custom-bms"]))
+                   + block("Ampeater Evo, 2023 to 2024", tile("ampeater-evo", True) + gen_row(C.EVO_PACKS, "r43", "index.html"),
+                           "Our first electric car, rebuilt twice. The photos below follow its battery through three generations.")
+                   + block("Projects", tiles(["safety-board", "high-voltage-board", "fsae-michigan", "custom-bms"]))
                    + block("Also on the team", defs(C.FSAE_ALSO)))
 
     proto = C.FIELD_PROTOTYPE

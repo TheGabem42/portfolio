@@ -96,6 +96,38 @@ FSAE_ALSO = [
     ("PCB workflow", "Moved the team from emailed files to GitHub, with KiCad as the single parts list. Ordering errors dropped."),
 ]
 
+# Ampeater Evo, generation by generation. Gen 0 is the car as found.
+EVO_PACKS = [
+    ("Gen 0", "2.4b", "A 51 V golf-cart battery, shown with its charger"),
+    ("Gen 1", "2.4c", "Headway cylindrical cells, the first 80 V pack"),
+    ("Gen 2", "2.4d", "An A123 module rated 85.8 V and 5.05 kWh"),
+]
+EVO_COMPARE = [  # title, photo shape, photos
+    ("Battery", "r43", EVO_PACKS),
+    ("High-voltage electronics", "sq", [
+        ("Gen 1", "2.4e", "Battery management board and relay in a printed enclosure"),
+        ("Gen 2", "2.4f", "Safety circuits and wiring together on one tray"),
+    ]),
+    ("Rear of the car", "sq", [
+        ("Gen 0", "2.4g", "Twin motors and controllers before the rebuilds"),
+        ("Gen 2", "2.4h", "The same end of the car after the second overhaul"),
+    ]),
+    ("At the track", "r32", [
+        ("Gen 0", "2.4i", "Evo at the track in October 2023"),
+        ("Gen 2", "2.4j", "The team with Evo at the SoCal Shootout"),
+    ]),
+]
+EVO_SPECS = [  # what, gen 0, gen 1, gen 2
+    ("Battery", "Allied golf-cart battery", "Headway 38120 cells", "A123 module"),
+    ("Chemistry", "LiFePO4", "LiFePO4", "LiFePO4"),
+    ("Nominal voltage", "51.2 V", "About 80 V", "85.8 V"),
+    ("Capacity", "105 Ah", "8 Ah cells", "58.8 Ah"),
+    ("Energy", "About 5 kWh", "—", "5.05 kWh"),
+    ("Battery weight", "49 kg", "—", "45 kg"),
+    ("BMS", "—", "JK smart BMS", "Orion BMS 2"),
+]
+EVO_SAME = "Unchanged throughout: two Motenergy ME1507 motors and two Kelly KLS96601 controllers, rated 24 to 96 V."
+
 # ---------------------------------------------------------------- Field AI
 FIELD_PROTOTYPE = dict(
     title="Humanoid backpack payload",
@@ -131,6 +163,33 @@ VIRTUS_INVENTORY_PIC = ("4c", "Labeled parts drawers beside an assembly guide sh
 # code is the page number inside its chapter; pics are lettered from it.
 PROJECTS = [
     # ---- Formula SAE
+    dict(slug="ampeater-evo", chapter="fsae", code="2.4", title="Ampeater Evo",
+         lede="The car I learned on. Over two rebuilds it went from an undocumented 48 V car to an 86 V car that took the program to its first podium.",
+         facts=[("Pack voltage", "51 V to 86 V"), ("Pack energy", "5 kWh, before and after"), ("Top speed", "About 60% higher"), ("SoCal Shootout 2024", "2nd place")],
+         pics=["Evo on its second-generation electronics, driving at UCI before the Shootout"],
+         sections=[
+             ("Where it started", "<p>The car I joined in September 2023, generation 0 here, ran two motors from a 48 V golf-cart battery, and nobody had documented how it was wired.</p>"),
+             ("@specs", None),
+             ("@compare", None),
+             ("Gen 1, 2023 to 2024", ["Did the electrical side of the first retrofit alone.",
+                              "Traced the undocumented wiring and replaced large parts of it.",
+                              "Compared and ranked battery cells against the car's requirements, then moved the car to 80 V with a new battery management system.",
+                              "Designed, prototyped and tested the latch board that holds the car off after a fault.",
+                              "Designed and printed enclosures for the electronics and moved the isolation contactors into their own modules."]),
+             ("Gen 2, fall 2024", ["Led the electrical team through a second overhaul before the SoCal Shootout.",
+                              "Changed to an A123 lithium iron phosphate pack monitored by an Orion BMS 2.",
+                              "Integrated the safety circuits: latch board and reset buttons, insulation monitoring and emergency stop. A battery fault now opens the latch and stops charging.",
+                              "Our embedded group logged both motor controllers and the battery over CAN, so faults could be traced at the track."]),
+             ("What broke at the track", ["The precharge resistor overheated from current drawn at idle. We made the controllers programmable at idle and planned automatic precharge.",
+                              "The battery management system faulted at low load. Reversing the current sensor polarity in software fixed it.",
+                              "It faulted again after transport. Reseating the connectors cured it for good.",
+                              "A motor cable beside a sensor wire caused interference.",
+                              "Cells drifted out of balance and faulted during charging, so we stopped charging and let the system balance them.",
+                              "The motor controllers kept cutting out. We limited them from 80 kW to 17 kW to keep running.",
+                              "Crowded wiring made every one of these slower to find. We took that into the next car."]),
+             ("Result", "<p>Evo passed technical inspection at the SoCal Shootout in November 2024 and finished second, the first podium in the program's history.</p>"),
+         ]),
+
     dict(slug="safety-board", chapter="fsae", code="2.1", title="Safety board",
          lede="Four safety and power systems on one board, designed in a week when the space for electronics shrank.",
          facts=[("Board area", "67% smaller"), ("Components", "170"), ("Layers", "4"), ("Design time", "1 week")],
@@ -165,19 +224,6 @@ PROJECTS = [
              ("Battery leakage", "<p>We failed battery inspection on a new limit for leakage between the battery's poles. I reworked the voltage dividers on the high-voltage board to a much higher resistance. That only worked because I had specified an op-amp with very low input bias current, so the readings stayed accurate. We passed re-inspection the same day.</p>"),
              ("Precharge brownout", "<p>The car would not start: its low-voltage supply sagged during precharge. Using the voltage sensing on the high-voltage board, I traced the sag to an interlock carrying more than its rated current. Raising the low-voltage bus from 12 V to 14 V gave the inverter enough headroom, and the car started that night.</p>"),
              ("Result", "<p>Two inspection stickers in the program's first EV entry. A technical inspector called ours the “best Orion-based battery.”</p>"),
-         ]),
-    dict(slug="80-volt-retrofit", chapter="fsae", code="2.4", title="80 V battery retrofit",
-         lede="Rewiring an undocumented car around a new battery, which led to the team's first podium.",
-         facts=[("Battery", "48 V to 80 V"), ("Top speed", "About 60% higher"), ("SoCal Shootout 2024", "2nd place")],
-         pics=["Rear of the car with the new high-voltage wiring and contactors", "The new 80 V battery pack before installation", "The team at the SoCal Shootout with the car"],
-         sections=[
-             ("Why", "<p>The original 48 V pack limited the car, and nobody had documented how the car was wired.</p>"),
-             ("What I did", ["Reverse engineered the wiring and replaced large parts of it, working alone on the electrical side of the first retrofit.",
-                             "Compared and ranked battery cells against the car's requirements.",
-                             "Installed and configured an Orion BMS 2, the battery management system.",
-                             "Designed, prototyped and tested the latch board that holds the car off after a fault.",
-                             "Designed and printed enclosures for the electronics and moved the isolation contactors into their own modules."]),
-             ("Result", "<p>As electrical lead the following season, I took the team through a second overhaul. The car passed inspection at the SoCal Shootout and finished second.</p>"),
          ]),
 
     dict(slug="custom-bms", chapter="fsae", code="2.5", title="Custom battery management system",
