@@ -26,7 +26,7 @@ def pic(code, desc, where, up="", cls=""):
         raise SystemExit(f"photo code {code} is used for two different photos")
     for ext in ("jpg", "jpeg", "png", "webp"):
         if (ROOT / "photos" / f"{code}.{ext}").exists():
-            return f'<img class="pic {cls}" src="{up}photos/{code}.{ext}" alt="{escape(desc)}" loading="lazy">'
+            return f'<img class="pic {cls}" src="{up}photos/{code}.{ext}" alt="{escape(desc)}"{"" if code.startswith("1") and len(code) == 2 else ' loading="lazy"'}>'
     return (f'<div class="pic ph {cls}" role="img" aria-label="Photo placeholder {code}: {escape(desc)}">'
             f"<b>pic {code}</b><span>{escape(desc)}</span></div>")
 
