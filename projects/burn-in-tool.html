@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Burn-in test tool | Gabriel Schoene</title>
+<meta name="description" content="A Python tool that works every actuator and relay over CAN before a box goes on the vessel.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2314202b'/%3E%3Ctext x='16' y='21.5' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EGS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..120,400..700&amp;display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="project virtus">
+<a class="skip" href="#main">Skip to content</a>
+<div class="top"><div class="wrap"><a class="brand" href="../index.html">Gabriel Schoene</a><nav aria-label="Chapters"><a class="fsae" href="../index.html#fsae">Formula SAE</a><a class="field" href="../index.html#field">Field AI</a><a class="virtus" href="../index.html#virtus">Virtus</a></nav></div></div>
+<main id="main">
+<article>
+<div class="band"><div class="wrap"><div><a class="back" href="../index.html#virtus">Back to Virtus Maritime</a><h1>Burn-in test tool</h1><p class="intro">A Python tool that works every actuator and relay over CAN before a box goes on the vessel.</p></div>
+<div class="pic ph " role="img" aria-label="Photo placeholder 4.17a: Screenshot of the burn-in tool while a test is running"><b>pic 4.17a</b><span>Screenshot of the burn-in tool while a test is running</span></div></div></div>
+<div class="wrap"><dl class="facts"><div><dt>Language</dt><dd>Python</dd></div><div><dt>Interface</dt><dd>USB to CAN</dd></div><div><dt>Platforms</dt><dd>Mac and Windows</dd></div></dl>
+<div class="story"><section><h2>Why</h2><div><p>Faults are far easier to fix on the bench than on the water, so each box works through all of its outputs before it is installed.</p></div></section><figure class="draw"><svg viewBox="0 0 800 326" role="img" aria-label="Timing chart of one burn-in cycle"><line x1="110" x2="110" y1="10" y2="300" stroke="var(--line)"/><text x="110" y="320" text-anchor="middle">0 s</text><line x1="194" x2="194" y1="10" y2="300" stroke="var(--line)"/><text x="194" y="320" text-anchor="middle">1 s</text><line x1="278" x2="278" y1="10" y2="300" stroke="var(--line)"/><text x="278" y="320" text-anchor="middle">2 s</text><line x1="362" x2="362" y1="10" y2="300" stroke="var(--line)"/><text x="362" y="320" text-anchor="middle">3 s</text><line x1="446" x2="446" y1="10" y2="300" stroke="var(--line)"/><text x="446" y="320" text-anchor="middle">4 s</text><line x1="530" x2="530" y1="10" y2="300" stroke="var(--line)"/><text x="530" y="320" text-anchor="middle">5 s</text><line x1="614" x2="614" y1="10" y2="300" stroke="var(--line)"/><text x="614" y="320" text-anchor="middle">6 s</text><line x1="698" x2="698" y1="10" y2="300" stroke="var(--line)"/><text x="698" y="320" text-anchor="middle">7 s</text><line x1="782" x2="782" y1="10" y2="300" stroke="var(--line)"/><text x="782" y="320" text-anchor="middle">8 s</text><text class="strong" x="0" y="43">Steering</text><polyline points="110,38.0 110,38.0 144,54.0 211,22.0 244,38.0 782,38.0" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/><text class="strong" x="0" y="101">Bucket</text><polyline points="110,96.0 278,96.0 312,112.0 379,80.0 412,96.0 782,96.0" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/><text class="strong" x="0" y="159">Throttle</text><polyline points="110,154.0 446,154.0 480,170.0 547,138.0 580,154.0 782,154.0" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/><text class="strong" x="0" y="217">Relay 1</text><polyline points="110,232.0 614,232.0 614,192.0 656,192.0 656,232.0 782,232.0" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/><text class="strong" x="0" y="275">Relay 2</text><polyline points="110,290.0 698,290.0 698,250.0 740,250.0 740,290.0 782,290.0" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/></svg><figcaption>Commands over one cycle. Each actuator goes to 10%, 90%, then back to 50% of its travel. Each relay then switches on and off for half a second.</figcaption></figure><section><h2>What it does</h2><div><ul><li>Waits for the hardware, then starts the cycle on its own and prints each step.</li><li>Sweeps each actuator, then switches each relay, and repeats until stopped.</li><li>Stops sending commands if the connection drops, and only lets one session control the box at a time.</li><li>Offers a manual mode with a slider for each actuator.</li></ul></div></section><section><h2>The fun part</h2><div><p>For the final soak test it can play “Never Gonna Give You Up” on three actuators and two relays, in time with the music.</p></div></section><div class="gallery"><div class="pic ph " role="img" aria-label="Photo placeholder 4.17b: Actuator box connected to a laptop on the bench"><b>pic 4.17b</b><span>Actuator box connected to a laptop on the bench</span></div></div></div></div>
+</article>
+<div class="next"><div class="wrap"><a href="../index.html#virtus">Back to Virtus Maritime</a></div></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div><h2>Gabriel Schoene</h2><p><a href="mailto:gabemschoene@gmail.com">gabemschoene@gmail.com</a></p><p>B.S. Electrical Engineering, circuit design specialization<br>University of California, Irvine, 2026</p></div>
+<dl><dt>Design</dt><dd>KiCad, Altium Designer, SolidWorks, Fusion 360</dd><dt>Hardware</dt><dd>Fine-pitch soldering and rework, oscilloscope, logic analyzer, crimping and harnessing, 3D printing</dd><dt>Languages</dt><dd>English and Portuguese (fluent), German and Spanish (conversational)</dd></dl>
+</div></footer>
+<script src="../site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GPS accuracy | Gabriel Schoene</title>
+<meta name="description" content="Finding out why the payloads could not hold a usable position, then building the fix into four of them.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2314202b'/%3E%3Ctext x='16' y='21.5' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EGS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..120,400..700&amp;display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="project field">
+<a class="skip" href="#main">Skip to content</a>
+<div class="top"><div class="wrap"><a class="brand" href="../index.html">Gabriel Schoene</a><nav aria-label="Chapters"><a class="fsae" href="../index.html#fsae">Formula SAE</a><a class="field" href="../index.html#field">Field AI</a><a class="virtus" href="../index.html#virtus">Virtus</a></nav></div></div>
+<main id="main">
+<article>
+<div class="band"><div class="wrap"><div><a class="back" href="../index.html#field">Back to Field AI</a><h1>GPS accuracy</h1><p class="intro">Finding out why the payloads could not hold a usable position, then building the fix into four of them.</p></div>
+<div class="pic ph " role="img" aria-label="Photo placeholder 3.2a: Payload on the outdoor test bench with foil shielding fitted during tuning"><b>pic 3.2a</b><span>Payload on the outdoor test bench with foil shielding fitted during tuning</span></div></div></div>
+<div class="wrap"><dl class="facts"><div><dt>GNSS covariance</dt><dd>30+ m to under 1 m</dd></div><div><dt>Payloads built</dt><dd>4</dd></div><div><dt>Build rate</dt><dd>1 to 2 per week</dd></div></dl>
+<div class="story"><section><h2>Why</h2><div><p>The project called for navigating by GPS waypoints, and reported covariance was above 30 m. Until that was fixed, the software team could not move forward.</p></div></section><section><h2>Finding the cause</h2><div><p>I set up outdoors with a payload on the bench and worked quickly through antennas, ground planes, shield placement and grounding. The cause was interference from the payload's USB 3 cameras.</p></div></section><section><h2>The fix</h2><div><ul><li>Fabricated shielding and ground planes.</li><li>Tied the shields back to the chassis at a single star point.</li><li>Turned the rough prototype into a build that could be repeated, then made and tuned four.</li></ul></div></section><section><h2>Result</h2><div><p>All four payloads reported under 1 m consistently.</p></div></section><div class="gallery"><div class="pic ph " role="img" aria-label="Photo placeholder 3.2b: Sketch of the star-ground scheme between shield, plate and robot body"><b>pic 3.2b</b><span>Sketch of the star-ground scheme between shield, plate and robot body</span></div><div class="pic ph " role="img" aria-label="Photo placeholder 3.2c: Reported covariance before and after the fix"><b>pic 3.2c</b><span>Reported covariance before and after the fix</span></div><div class="pic ph " role="img" aria-label="Photo placeholder 3.2d: Finished GPS payload mounted on the robot"><b>pic 3.2d</b><span>Finished GPS payload mounted on the robot</span></div></div></div></div>
+</article>
+<div class="next"><div class="wrap"><a href="../index.html#field">Back to Field AI</a><a href="lidar-noise.html">Next: LiDAR noise</a></div></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div><h2>Gabriel Schoene</h2><p><a href="mailto:gabemschoene@gmail.com">gabemschoene@gmail.com</a></p><p>B.S. Electrical Engineering, circuit design specialization<br>University of California, Irvine, 2026</p></div>
+<dl><dt>Design</dt><dd>KiCad, Altium Designer, SolidWorks, Fusion 360</dd><dt>Hardware</dt><dd>Fine-pitch soldering and rework, oscilloscope, logic analyzer, crimping and harnessing, 3D printing</dd><dt>Languages</dt><dd>English and Portuguese (fluent), German and Spanish (conversational)</dd></dl>
+</div></footer>
+<script src="../site.js" defer></script>
+</body>
+</html>

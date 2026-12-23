@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Safety board | Gabriel Schoene</title>
+<meta name="description" content="Four safety and power systems on one board, designed in a week when the space for electronics shrank.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2314202b'/%3E%3Ctext x='16' y='21.5' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EGS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..120,400..700&amp;display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="project fsae">
+<a class="skip" href="#main">Skip to content</a>
+<div class="top"><div class="wrap"><a class="brand" href="../index.html">Gabriel Schoene</a><nav aria-label="Chapters"><a class="fsae" href="../index.html#fsae">Formula SAE</a><a class="field" href="../index.html#field">Field AI</a><a class="virtus" href="../index.html#virtus">Virtus</a></nav></div></div>
+<main id="main">
+<article>
+<div class="band"><div class="wrap"><div><a class="back" href="../index.html#fsae">Back to Anteater Electric Racing</a><h1>Safety board</h1><p class="intro">Four safety and power systems on one board, designed in a week when the space for electronics shrank.</p></div>
+<div class="pic ph " role="img" aria-label="Photo placeholder 2.1a: Assembled safety board, three-quarter view"><b>pic 2.1a</b><span>Assembled safety board, three-quarter view</span></div></div></div>
+<div class="wrap"><dl class="facts"><div><dt>Board area</dt><dd>67% smaller</dd></div><div><dt>Components</dt><dd>170</dd></div><div><dt>Layers</dt><dd>4</dd></div><div><dt>Design time</dt><dd>1 week</dd></div></dl>
+<div class="story"><section><h2>Why</h2><div><p>A late chassis change to pass the FSAE template check left far less room for the low-voltage electronics. Brake plausibility (BSPD), fault latching, status lights (TSSI) and power distribution each had their own board, and they no longer fit.</p></div></section><figure class="draw"><svg viewBox="-1 -1 486 210" role="img" aria-label="Five old boards drawn to scale beside the single board that replaced them"><rect x="0" y="0" width="200" height="112" rx="2" fill="var(--panel)" stroke="var(--quiet)" stroke-width=".8"/><text x="6" y="14" style="font-size:9px">Power distribution</text><rect x="208" y="0" width="81" height="100" rx="2" fill="var(--panel)" stroke="var(--quiet)" stroke-width=".8"/><text x="214" y="14" style="font-size:9px">Fault latch</text><rect x="0" y="120" width="70" height="88" rx="2" fill="var(--panel)" stroke="var(--quiet)" stroke-width=".8"/><text x="6" y="134" style="font-size:9px">Brake check</text><rect x="78" y="120" width="75" height="75" rx="2" fill="var(--panel)" stroke="var(--quiet)" stroke-width=".8"/><text x="84" y="134" style="font-size:9px">DC-DC</text><rect x="161" y="120" width="40" height="40" rx="2" fill="var(--panel)" stroke="var(--quiet)" stroke-width=".8"/><text x="167" y="134" style="font-size:9px">Lights</text><rect x="330" y="0" width="154" height="94" rx="2" fill="var(--accent)"/><text x="337" y="16" style="font-size:10px;fill:#fff;font-weight:650">New safety board</text></svg><figcaption>The five boards on the left became the one on the right. All drawn at the same scale.</figcaption></figure><section><h2>What I did</h2><div><ul><li>Led the consolidation of all four systems, plus the DC-DC converter, onto one 4-layer board with two teammates.</li><li>Kept the return path for power loads separate from the quiet ground used by sensor inputs, so load current could not disturb the brake safety circuit.</li><li>Gave the brake current sensor its own regulator, away from the noisy 5 V telemetry rail.</li><li>Fused every circuit and printed fuse ratings and pinouts on the board, so a fault can be found at the track without a schematic.</li><li>Keyed the shutdown connectors so a wiring mistake cannot bypass the safety loop.</li></ul></div></section><section><h2>Result</h2><div><p>The board area fell from about 43,900 to 14,500 mm², and each bulkhead now has a single connector with no splices inside the enclosure. Inspectors at Michigan checked that the shutdown circuit could not be bypassed.</p></div></section><div class="gallery"><div class="pic ph " role="img" aria-label="Photo placeholder 2.1b: Bare board from above, showing the split ground and labeled fuses"><b>pic 2.1b</b><span>Bare board from above, showing the split ground and labeled fuses</span></div><div class="pic ph " role="img" aria-label="Photo placeholder 2.1c: Board installed in the car&#x27;s low-voltage enclosure"><b>pic 2.1c</b><span>Board installed in the car&#x27;s low-voltage enclosure</span></div></div></div></div>
+</article>
+<div class="next"><div class="wrap"><a href="../index.html#fsae">Back to Anteater Electric Racing</a><a href="high-voltage-board.html">Next: High-voltage board</a></div></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div><h2>Gabriel Schoene</h2><p><a href="mailto:gabemschoene@gmail.com">gabemschoene@gmail.com</a></p><p>B.S. Electrical Engineering, circuit design specialization<br>University of California, Irvine, 2026</p></div>
+<dl><dt>Design</dt><dd>KiCad, Altium Designer, SolidWorks, Fusion 360</dd><dt>Hardware</dt><dd>Fine-pitch soldering and rework, oscilloscope, logic analyzer, crimping and harnessing, 3D printing</dd><dt>Languages</dt><dd>English and Portuguese (fluent), German and Spanish (conversational)</dd></dl>
+</div></footer>
+<script src="../site.js" defer></script>
+</body>
+</html>

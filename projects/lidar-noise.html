@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>LiDAR noise | Gabriel Schoene</title>
+<meta name="description" content="The working theory was electrical noise on the power bus. Measurements pointed somewhere else.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2314202b'/%3E%3Ctext x='16' y='21.5' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EGS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..120,400..700&amp;display=swap">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body class="project field">
+<a class="skip" href="#main">Skip to content</a>
+<div class="top"><div class="wrap"><a class="brand" href="../index.html">Gabriel Schoene</a><nav aria-label="Chapters"><a class="fsae" href="../index.html#fsae">Formula SAE</a><a class="field" href="../index.html#field">Field AI</a><a class="virtus" href="../index.html#virtus">Virtus</a></nav></div></div>
+<main id="main">
+<article>
+<div class="band"><div class="wrap"><div><a class="back" href="../index.html#field">Back to Field AI</a><h1>LiDAR noise</h1><p class="intro">The working theory was electrical noise on the power bus. Measurements pointed somewhere else.</p></div>
+<div class="pic ph " role="img" aria-label="Photo placeholder 3.3a: Oscilloscope capture of the power bus with the payload running"><b>pic 3.3a</b><span>Oscilloscope capture of the power bus with the payload running</span></div></div></div>
+<div class="wrap"><dl class="facts"><div><dt>Suspected</dt><dd>Power bus noise</dd></div><div><dt>Actual causes</dt><dd>Vibration, dirty lens, close objects</dd></div></dl>
+<div class="story"><section><h2>The theory</h2><div><p>LiDAR data was noisy, and the software team suspected the payload's power was causing it.</p></div></section><section><h2>The test</h2><div><p>I put an oscilloscope on the power bus and captured its noise with the payload running. What was on the bus did not explain what the LiDAR was reporting, so I looked at the sensor's surroundings instead.</p></div></section><section><h2>What it was</h2><div><ul><li>The noise came from vibration while the robot walked.</li><li>The ghost points came from dirt on the lens and from objects too close to it.</li></ul></div></section><section><h2>Result</h2><div><p>The captures took the power system off the list of suspects.</p></div></section><div class="gallery"><div class="pic ph " role="img" aria-label="Photo placeholder 3.3b: Oscilloscope capture of the bus on a slower timebase"><b>pic 3.3b</b><span>Oscilloscope capture of the bus on a slower timebase</span></div><div class="pic ph " role="img" aria-label="Photo placeholder 3.3c: Point cloud showing the ghost points"><b>pic 3.3c</b><span>Point cloud showing the ghost points</span></div></div></div></div>
+</article>
+<div class="next"><div class="wrap"><a href="../index.html#field">Back to Field AI</a><a href="robot-shutdowns.html">Next: Robot shutdowns</a></div></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div><h2>Gabriel Schoene</h2><p><a href="mailto:gabemschoene@gmail.com">gabemschoene@gmail.com</a></p><p>B.S. Electrical Engineering, circuit design specialization<br>University of California, Irvine, 2026</p></div>
+<dl><dt>Design</dt><dd>KiCad, Altium Designer, SolidWorks, Fusion 360</dd><dt>Hardware</dt><dd>Fine-pitch soldering and rework, oscilloscope, logic analyzer, crimping and harnessing, 3D printing</dd><dt>Languages</dt><dd>English and Portuguese (fluent), German and Spanish (conversational)</dd></dl>
+</div></footer>
+<script src="../site.js" defer></script>
+</body>
+</html>
