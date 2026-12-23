@@ -2,3 +2,4 @@
 __pycache__/
 PHOTO-LIST.md
 photo-sources.json
+import_photos.py

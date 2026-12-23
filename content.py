@@ -2,7 +2,7 @@
 
 Photos are written as (code, description). Until photos/<code>.jpg exists,
 the site shows a placeholder with that code and description.
-Codes: 1 = opening page, 2 = Formula SAE, 3 = Field AI, 4 = Virtus.
+Codes: 1 = opening page, 2 = Formula SAE, 3 = Field AI, 4 = Virtus, 5 = PEV.
 "2a" is on a chapter, "2.1a" is on that chapter's first project page.
 """
 
@@ -10,8 +10,12 @@ NAME = "Gabriel Schoene"
 EMAIL = "gabemschoene@gmail.com"
 TAGLINE = ("Electrical engineer. I design circuit boards, build the hardware around them, "
            "and test it all the way to installation.")
+HELLO = "Hi, I’m Gabe!"
+# links point at chapters on the opening page
+INTRO = ("I’m an electrical engineer who <a href=\"#virtus\">designs circuit boards</a>, builds the hardware around them "
+         "and <a href=\"#field\">tests it</a> all the way to installation. Pick a project below.")
 
-PORTRAIT = ("1a", "Portrait of Gabriel, head and shoulders, outdoors")
+PORTRAIT = ("1a", "Gabe in a graduation gown on an electric unicycle in front of UCI’s inflatable anteater")
 
 # ------------------------------------------------------------------ chapters
 CHAPTERS = {
@@ -21,7 +25,7 @@ CHAPTERS = {
         card_title="Formula SAE",
         card_sub="Anteater Electric Racing, UC Irvine",
         dates="2023 to 2026",
-        card_pic=("1b", "The car on the paddock at FSAE Michigan, driver seated, team around it"),
+        card_pic=("1b", "Car 94 on the paddock with its driver seated and two team members behind"),
         hover=("I led the electrical team that took UC Irvine's first electric car to Formula SAE Michigan, "
                "and designed its safety and high-voltage boards. We passed two technical inspections, and an "
                "inspector called ours the “best Orion-based battery.”"),
@@ -29,7 +33,7 @@ CHAPTERS = {
         when="September 2023 to June 2026",
         intro=("I joined as a general member and finished as Chief Electrical Engineer. Along the way I rebuilt "
                "the electrical team, defined the car's electrical architecture, and designed or led most of its circuit boards."),
-        pic=("2a", "The full team on the campus steps with the finished car"),
+        pic=("2a", "The team on the campus steps with the finished car"),
     ),
     "field": dict(
         nav="Field AI",
@@ -37,14 +41,14 @@ CHAPTERS = {
         card_title="Field AI",
         card_sub="Robotics payload hardware",
         dates="2025 to 2026",
-        card_pic=("1c", "Wheeled quadruped robot carrying a LiDAR and compute payload"),
+        card_pic=("1c", "Gabe sitting on the lawn with a humanoid and two quadruped robots"),
         hover=("I designed, tested and repaired the electronics that ride on Field AI's robots, and supported them on site. "
                "I brought GNSS covariance from over 30 m to under 1 m on four payloads, and recovered 10+ boards worth about $15K."),
         role="Hardware Engineering Intern",
         when="January 2025 to July 2026",
         intro=("I worked on the payloads the robots carry: designing new hardware, finding out why things failed, "
                "and keeping units moving to customers."),
-        pic=("3a", "Robot with its payload mounted, ready for an outdoor test"),
+        pic=("1c", "Gabe sitting on the lawn with a humanoid and two quadruped robots"),
     ),
     "virtus": dict(
         nav="Virtus",
@@ -52,14 +56,29 @@ CHAPTERS = {
         card_title="Virtus Maritime",
         card_sub="Unmanned surface vessels",
         dates="2026 to present",
-        card_pic=("1d", "Unmanned surface vessel under way on open water"),
+        card_pic=("1d", "Unmanned surface vessel on open water"),
         hover=("I design and build the electronics for unmanned surface vessels, from circuit boards and sheet-metal "
                "enclosures through installation on the vessel. I designed 16 PCB layouts in my first 8 weeks of board work."),
         role="Electrical Engineer",
         when="August 2026 to present",
         intro=("I design the vessel's power, sensing, communication and actuation electronics. The team is small, "
                "so I also do much of the fabrication, assembly and installation."),
-        pic=("4a", "Electronics bay on the vessel with the control boxes installed and wired"),
+        pic=("1d", "Unmanned surface vessel on open water"),
+    ),
+    "pev": dict(
+        nav="PEV",
+        title="Personal electric vehicles",
+        card_title="PEVs",
+        card_sub="Personal electric vehicles",
+        dates="Personal projects",
+        card_pic=("1e", "Pink electric scooter with its new battery pack mounted and charging"),
+        hover=("Off the clock I build and ride small electric vehicles. "
+               "That includes rebuilding a pink scooter around a battery pack I assembled from individual cells."),
+        role="Personal projects",
+        when="",
+        intro=("Off the clock I build and ride small electric vehicles, from a scooter rebuild to the electric "
+               "unicycle I rode to graduation photos."),
+        pic=("5a", "The pink scooter stripped to its frame in the garage"),
     ),
 }
 
@@ -159,6 +178,33 @@ PROJECTS = [
                              "Designed, prototyped and tested the latch board that holds the car off after a fault.",
                              "Designed and printed enclosures for the electronics and moved the isolation contactors into their own modules."]),
              ("Result", "<p>As electrical lead the following season, I took the team through a second overhaul. The car passed inspection at the SoCal Shootout and finished second.</p>"),
+         ]),
+
+    dict(slug="custom-bms", chapter="fsae", code="2.5", title="Custom battery management system",
+         lede="A distributed battery management system, designed by a team of four to replace the car's off-the-shelf unit.",
+         facts=[("Team", "4"), ("Battery", "420 V, 5 modules"), ("Layers", "4")],
+         pics=["The senior design team with its poster and hardware on the table",
+               "Assembled monitoring board on the bench, two ICs side by side",
+               "Board on the bench during testing, with a multimeter and test leads"],
+         sections=[
+             ("Why", "<p>The car's off-the-shelf Orion BMS 2 took up about 20% of the high-voltage battery's volume, needed more than 400 hand crimps and meant routing over 200 high-voltage wires.</p>"),
+             ("What I did", ["Designed the schematic and 4-layer layout of a prototype monitoring board.", "Hand-soldered the prototype."]),
+             ("The system", "<p>One board per battery module, each with two TI BQ79656 monitoring ICs that measure cell voltages and temperatures and balance the cells. The boards daisy-chain to a controller through isolating transformers, and the controller talks to the car over CAN.</p>"),
+             ("Team results", "<p>The system detected over-voltage, under-voltage, open-wire and temperature faults, balanced cells through discharge resistors and connected to the vehicle's CAN bus. The design would cut battery volume by 20% and the crimps to 20.</p>"),
+         ]),
+
+    # ---- PEV
+    dict(slug="scooter-battery", chapter="pev", code="5.1", title="Scooter battery build",
+         lede="Stripping down a pink electric scooter and building it a new lithium-ion pack from individual cells.",
+         facts=[],
+         pics=["Finished battery pack in its holders, insulated and wired",
+               "Cells in their holders joined with copper busbars",
+               "The pack opened out, showing the cells and balance wiring"],
+         sections=[
+             ("The pack", ["Cylindrical lithium-ion cells held in black cell holders and joined with copper busbars.",
+                           "Insulated with polyimide tape and insulating sheet.",
+                           "Balance wires brought out from each group.",
+                           "Built in sections that fold together to fit the space."]),
          ]),
 
     # ---- Field AI

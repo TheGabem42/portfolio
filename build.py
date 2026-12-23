@@ -12,7 +12,7 @@ from pathlib import Path
 import content as C
 
 ROOT = Path(__file__).resolve().parent
-FONT = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..120,400..700&display=swap"
+FONT = "https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Poppins:wght@400;600&display=swap"
 ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' "
         "fill='%2314202b'/%3E%3Ctext x='16' y='21.5' font-family='Arial' font-weight='700' font-size='15' fill='white' "
         "text-anchor='middle'%3EGS%3C/text%3E%3C/svg%3E")
@@ -57,7 +57,7 @@ def page(path, title, desc, main, cls=""):
 </head>
 <body class="{cls}">
 <a class="skip" href="#main">Skip to content</a>
-<div class="top"><div class="wrap"><a class="brand" href="{up}index.html">{C.NAME}</a><nav aria-label="Chapters">{nav}</nav></div></div>
+<div class="top"><div class="wrap"><a class="brand" href="{up}index.html">{C.NAME}</a><nav aria-label="Chapters">{nav}</nav><a class="btn" href="mailto:{C.EMAIL}">Contact</a></div></div>
 <main id="main">
 {main}
 </main>
@@ -179,7 +179,7 @@ def project_pages():
             page(path, f'{p["title"]} | {C.NAME}', re.sub("<[^>]+>", "", p["lede"]), f"""<article>
 <div class="band"><div class="wrap"><div><a class="back" href="../index.html#{ch}">Back to {c["title"]}</a><h1>{p["title"]}</h1><p class="intro">{p["lede"]}</p></div>
 {first_pic(p, "../")}</div></div>
-<div class="wrap"><dl class="facts">{facts}</dl>
+<div class="wrap">{f'<dl class="facts">{facts}</dl>' if facts else ""}
 <div class="story">{"".join(secs)}<div class="gallery">{rest}</div></div></div>
 </article>
 <div class="next"><div class="wrap"><a href="../index.html#{ch}">Back to {c["title"]}</a>{nxt}</div></div>""", f"project {ch}")
@@ -209,7 +209,7 @@ def block(title, html, lead=""):
 def chapter(ch, html):
     c = C.CHAPTERS[ch]
     return f"""<section class="chapter {ch}" id="{ch}" aria-labelledby="{ch}-h">
-<div class="band"><div class="wrap"><div><h2 id="{ch}-h">{c["title"]}</h2><p class="role">{c["role"]}<br>{c["when"]}</p><p class="intro">{c["intro"]}</p></div>
+<div class="band"><div class="wrap"><div><h2 id="{ch}-h">{c["title"]}</h2><p class="role">{c["role"]}{"<br>" + c["when"] if c["when"] else ""}</p><p class="intro">{c["intro"]}</p></div>
 {pic(*c["pic"], "index.html")}</div></div>
 <div class="wrap">{html}</div></section>"""
 
@@ -234,12 +234,15 @@ def home():
         f'<a class="card {k}" href="#{k}"><div class="shot">{pic(*c["card_pic"], "index.html")}<p class="sum">{c["hover"]}</p></div>'
         f'<div class="name"><h2>{c["card_title"]}</h2><p>{c["card_sub"]}<br>{c["dates"]}</p></div></a>'
         for k, c in C.CHAPTERS.items())
-    opening = f"""<section class="open wrap"><header><h1>{C.NAME}</h1><p>{C.TAGLINE}</p></header>
-<div class="panels">{pic(*C.PORTRAIT, "index.html")}{cards}</div></section>"""
+    opening = f"""<section class="open">
+<div class="hello wrap"><div><h1>{C.HELLO}</h1><p>{C.INTRO}</p></div>{pic(*C.PORTRAIT, "index.html", cls="portrait")}</div>
+<div class="tray"><div class="wrap cards">{cards}</div></div></section>"""
 
     timeline = '<ol class="time">' + "".join(f"<li><b>{a}</b><span>{b}</span></li>" for a, b in C.FSAE_TIMELINE) + "</ol>"
+    team = '<div class="gallery">' + pic("2b", "The electrical team standing on the campus steps", "index.html") + pic("2c", "The electrical team having fun on the campus steps", "index.html") + "</div>"
     fsae = chapter("fsae", block("Three seasons", timeline)
-                   + block("Projects", tiles(["safety-board", "high-voltage-board", "fsae-michigan", "80-volt-retrofit"], "two"))
+                   + block("The team", team)
+                   + block("Projects", tiles(["safety-board", "high-voltage-board", "fsae-michigan", "80-volt-retrofit", "custom-bms"]))
                    + block("Also on the team", defs(C.FSAE_ALSO)))
 
     proto = C.FIELD_PROTOTYPE
@@ -257,7 +260,9 @@ def home():
                      + block("Assembly and validation", f'<div class="split">{defs(C.VIRTUS_MAKING)}{pic(*C.VIRTUS_MAKING_PIC, "index.html")}</div>')
                      + block("Parts library and inventory", f'<div class="split"><p>{C.VIRTUS_INVENTORY}</p>{pic(*C.VIRTUS_INVENTORY_PIC, "index.html")}</div>'))
 
-    page("index.html", f"{C.NAME} | Electrical engineer", C.TAGLINE, opening + fsae + field + virtus, "home")
+    pev = chapter("pev", block("Builds", tile("scooter-battery", True)))
+
+    page("index.html", f"{C.NAME} | Electrical engineer", C.TAGLINE, opening + fsae + field + virtus + pev, "home")
 
 
 def photo_list():
@@ -266,9 +271,13 @@ def photo_list():
     have = json.loads(src.read_text()) if src.exists() else {}
     unknown = set(have) - set(shots)
     if unknown:
-        raise SystemExit(f"photo-sources.json has unknown codes: {sorted(unknown)}")
+        print("note: photo-sources.json has codes no longer used:", sorted(unknown))
     key = lambda c: [int(x) for x in re.findall(r"\d+", c)] + [c[-1]] if "." in c else [int(c[0]), 0, c[-1]]
-    rows = "".join(f"| {c} | {shots[c][0]} | {have.get(c, '**need to take**')} | {shots[c][1]} |\n" for c in sorted(shots, key=key))
+    def status(c):
+        if any((ROOT / "photos" / f"{c}.{e}").exists() for e in ("jpg", "jpeg", "png", "webp")):
+            return "in place"
+        return have.get(c, "**need to take**")
+    rows = "".join(f"| {c} | {shots[c][0]} | {status(c)} | {shots[c][1]} |\n" for c in sorted(shots, key=key))
     (ROOT / "PHOTO-LIST.md").write_text(
         "# Photo list\n\nSave a photo as `photos/<code>.jpg`, then run `python3 build.py`.\n"
         "Files are suggestions from the Portfolio folder. Get approval from Virtus before publishing any 1d or 4.x photo.\n\n"
