@@ -178,43 +178,54 @@ ESF_SCHEMATICS = [
 ]
 
 # High-voltage board page. The labeled pictures are drawn from these by annotate_hvb.py (run it after editing).
-# (problem, fix, points on the photo, top-left corner of the label)
+# (title, text, arrow tips on the photo, top-left corner of the label and optionally its width).
+# A tip can carry a third number: the x on the label that its arrow leaves from.
 HVB_FIXES = [
-    ("Fuse block and all its wiring", "Removed. One 12 V feed comes in and the board passes it on.", [(325, 345)], (24, 28)),
-    ("Splice buried under tape", "Gone. CAN branches on HVB.", [(1095, 725)], (700, 190)),
-    ("Relay connectors could be swapped", "One keyed connector for both coils.", [(1400, 525)], (1420, 28)),
-    ("CAN splices hidden in sleeving", "No splices. Every CAN device plugs into the board.", [(385, 805)], (24, 1150)),
-    ("Many lugs stacked on one post*", "High-voltage devices now feed from HVB.", [(715, 865), (1050, 935)], (690, 1150)),
-    ("Seven inline fuses", "Down to 2. The other branches are fused on HVB.", [(775, 1005), (1140, 1005)], (1880, 955, 500)),
+    ("Fuse block and all its wiring", "Removed. One 12 V feed comes in and the board passes it on.", [(325, 335)], (24, 28)),
+    ("Splice buried under tape", "Gone. CAN branches on HVB.", [(385, 822)], (24, 1150)),
+    ("Relay connectors could be swapped", "One keyed connector for both coils.", [(1448, 522, 1600)], (1420, 28)),
+    ("Many lugs stacked on one post*", "High-voltage devices now feed from HVB.", [(715, 892), (1050, 958)], (690, 1150)),
 ]
 HVB_NOTE = "*No inline fuses is a rules violation"  # footer under the photo
 HVB_BEFORE = ("2.2b", "Last year's high-voltage enclosure, with each problem and its fix labeled")
 
-# Board pictures. Positions are mm from the board's top-left corner; a note is (text, center, point it aims at).
+# The new pack, labeled the same way.
+HVB_NEW_FIXES = [
+    ("One board in the pack", "Precharge, ready-to-move light, fusing and CAN.", [(832, 930)], (24, 860, 620)),
+    ("High voltage lands on the board", "Devices feed from HVB, so fewer lugs stack on posts.", [(925, 690)], (24, 420, 620)),
+    ("Only 2 inline fuses", "Down from 7. The rest are fused on HVB.", [(1415, 290), (2028, 700)], (1750, 24, 626)),
+    ("Standard plugs, no splices", "CAN, 12 V and BMS/bulkhead plug into the board.", [(1090, 1185), (1370, 1195)], (860, 1400, 760)),
+]
+HVB_AFTER = ("2.2f", "This year's battery, with each improvement labeled")
+
+# Board pictures. Positions are mm from the board's top-left corner; a note is (text, center, arrow tips).
 # "pad" is the room left and right of the board for labels. Both pictures use the same scale.
+# "circles" are (center, half width, half height).
 HVB_BOARDS = [
-    dict(code="2.2c", label="Before: my teammate's precharge board", desc="The original precharge board, with its voltage sense circled",
-         src="pics/AER/KZ:MZ/PCC old board top.png", size=(170.3, 151.7), pad=(13, 2), height_side="left",
+    dict(code="2.2c", label="Before: my teammate's precharge board", desc="The original precharge board, with its voltage sense and identical IR coil connectors circled",
+         src="pics/AER/KZ:MZ/HVB/PCC old board top.png", size=(170.3, 151.7), pad=(13, 2), height_side="left",
          loops=[
              [(40.4, -0.4), (124.7, -0.4), (124.7, 19.5), (97.6, 19.5), (97.6, 35.6), (40.4, 35.6)],
          ],
-         notes=[("Voltage sense", (82.5, -3.0), None)]),
+         circles=[((11.0, 116.5), 11.5, 7.4), ((11.0, 132.0), 11.5, 7.4)],
+         notes=[("Voltage sense", (82.5, -3.0), []),
+                ("Identical IR coil\nconnectors", (52.0, 135.0), [(22.8, 118.0), (22.8, 132.0)])]),
     dict(code="2.2d", label="After: my refresh", desc="The refreshed board, with each change labeled",
-         src="pics/AER/KZ:MZ/PCC new board top.png", size=(123.5, 151.7), pad=(24, 53), height_side="right",
+         src="pics/AER/KZ:MZ/HVB/PCC new board top.png", size=(123.5, 151.7), pad=(44, 53), height_side="right",
          loops=[
              [(40.9, 0.7), (85.4, 0.7), (85.4, 12.2), (88.2, 12.2), (88.2, 55.5), (40.9, 55.5)],
              [(59.7, 84.9), (72.3, 84.9), (72.3, 103.5), (46.7, 103.5), (46.7, 120.2), (26.7, 120.2), (26.7, 109.6), (38.2, 109.6), (38.2, 92.3), (59.7, 92.3)],
          ],
          notes=[
-             ('High-accuracy components & tighter layout', (97.7, -10.5), (64.6, 0.7)),
-             ('Voltage sense', (64.6, 6.8), None),
-             ('Low-bias amp', (73.9, 59.6), None),
-             ('TVS\nfor CAN', (-12.0, 42.7), (10.2, 42.7)),
-             ('HV outputs on board:\nfewer lugs on posts', (154.4, 37.0), (102.9, 37.0)),
-             ('BMS / bulkhead inputs swappable', (31.5, 67.0), None),
-             ('Tabs down:\nprevents shorts', (60.6, 77.9), (40.0, 77.9)),
-             ('RTML', (53.2, 98.7), None),
-             ('CAN / 12 V:\nidentical outputs', (16.9, 133.2), None),
+             ('High-accuracy components & tighter layout', (97.7, -11.5), [(83.0, 0.4)]),
+             ('Voltage sense', (64.6, -1.0), []),
+             ('Low-bias amp', (152.0, 50.0), [(72.0, 49.5)]),
+             ('TVS\nfor CAN', (-22.0, 42.7), [(9.2, 42.7)]),
+             ('HV outputs on board:\nfewer lugs on posts', (154.4, 37.0), [(106.0, 37.0)]),
+             ('BMS / bulkhead\ninputs swappable', (-23.0, 67.0), [(3.8, 59.5), (3.8, 75.5)]),
+             ('Tabs down:\nprevents shorts', (-23.0, 83.5), [(22.8, 83.5)]),
+             ('RTML', (53.2, 98.7), []),
+             ('CAN / 12 V:\nidentical outputs', (-23.0, 121.0), [(3.8, 99.0), (3.8, 113.0), (3.8, 127.0), (3.8, 145.0)]),
          ]),
 ]
 HVB_COMPARE = [  # (what, before, after)
@@ -226,7 +237,7 @@ HVB_COMPARE = [  # (what, before, after)
 # The divider rework. The outlines follow "HV mods circled.png"; points are pixels in that file.
 HVB_MODS = dict(
     code="2.2e", desc="Back of the board with both reworked voltage sense dividers circled",
-    photo="pics/AER/KZ:MZ/MZ HVB MODS. PLS CIRCLE MODS.HEIC",
+    photo="pics/AER/KZ:MZ/HVB/MZ HVB MODS. PLS CIRCLE MODS.HEIC",
     crop=(0, 569, 2983, 3929),  # the part of the photo the template shows
     template=(-21.0, 568.7, 0.416),  # template pixel = (photo pixel - origin) * scale
     loops=[
@@ -342,18 +353,19 @@ PROJECTS = [
          ]),
     dict(slug="high-voltage-board", chapter="fsae", code="2.2", title="High-voltage board",
          lede="I refreshed a teammate's precharge board into the one board inside the battery: precharge, ready-to-move, high-voltage fusing and CAN.",
-         facts=[("Footprint", "56% smaller"), ("Voltage noise", "60 to 3 Vpp"), ("Inline fuses", "7 down to 2"), ("Components", "150")],
+         facts=[("Footprint", "56% smaller"), ("Voltage sense noise", "60 to 3 Vpp"), ("Sense SNR at 420 V", "17 to 43 dB"), ("Inline fuses", "7 down to 2"), ("Components", "150")],
          pics=["The new board installed in this year's battery"],
          natural=True,  # show the header photo uncropped
          sections=[
              ("@hvb_fixes", None),
+             ("@hvb_after", None),
              ("@hvb_boards", None),
              ("What I did", ["Consolidated precharge, ready-to-move circuit, high-voltage fusing and the CAN wiring onto one 2-layer board.",
-                             "We added a low-input-bias-current voltage sense buffer (TLV2372), which turned out to be fortunate: without it, we couldn't have increased the divider resistance to 50 MΩ to re-tech and meet the &gt;50 MΩ contactor leakage requirement.",
                              "Improved component quality and tighter layout resulted in voltage sense noise dropping from 60 V to 3 V peak to peak.",
                              "Added TVS, eliminating previous CAN transceiver failures.",
                              "Keyed the connectors so high and low voltage cannot be swapped.",
-                             "Added safety daisy chain voltage (SDC) sense."]),
+                             "Added safety daisy chain voltage (SDC) sense.",
+                             "We added a low-input-bias-current voltage sense buffer (TLV2372).<ul><li>This allowed us to rework the divider resistance to over 50 MΩ during comp to meet the &gt;50 MΩ contactor leakage requirement and pass tech. (<a href=\"competition-debriefs.html#michigan\">Read about the other competition reworks here</a>.)</li></ul>"]),
              ("@hvb_mods", None),
              ("Result", "<p>Passed battery re-inspection at Michigan the next day, after a rework of its voltage dividers. SDC voltage sensing also helped find the fault that was stopping the car from starting: see <a href=\"competition-debriefs.html\">competition debriefs</a>.</p>"),
          ]),

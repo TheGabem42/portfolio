@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local helper: draws the labels, dimensions and outlines for the high-voltage board page
 from the HVB_* data in content.py, and saves them in photos/."""
+import math
 from PIL import Image, ImageDraw, ImageFont
 import content as C
 from import_photos import HERE, SRC, load
@@ -8,7 +9,8 @@ from import_photos import HERE, SRC, load
 BLUE, WHITE = (31, 78, 133, 255), (255, 255, 255, 255)  # the site's Formula SAE blue
 S = 2  # everything is drawn at twice the size, then scaled down, for smooth edges
 
-PHOTO = "pics/AER/KZ:MZ/KZ HVE.HEIC"
+PHOTO = "pics/AER/KZ:MZ/HVB/KZ HVE.HEIC"
+NEW_PHOTO = "pics/AER/KZ:MZ/HVB/MZ HVE.heic"
 CROP = (668 / 1800, 1480 / 1800)  # top and bottom: the enclosure only, no bystanders
 WIDTH, LABEL = 2400, 620
 PX_MM = 10.4  # board pictures
@@ -77,9 +79,19 @@ def box(d, xy, radius=10):
     d.rounded_rectangle([v * S for v in xy], radius * S, fill=BLUE, outline=WHITE, width=3 * S)
 
 
-def target(d, x, y):
-    for r, color, w in ((22, WHITE, 14), (20, BLUE, 8)):
-        d.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], outline=color, width=w * S)
+def arrow(d, start, tip, width=7, halo=4, head=(40, 18)):
+    """A line ending in a pointed head, so the part it points at stays visible."""
+    (sx, sy), (tx, ty) = start, tip
+    length = ((tx - sx) ** 2 + (ty - sy) ** 2) ** 0.5
+    ux, uy = (tx - sx) / length, (ty - sy) / length
+    bx, by = tx - ux * head[0], ty - uy * head[0]
+    pts = [(tx, ty), (bx - uy * head[1], by + ux * head[1]), (bx + uy * head[1], by - ux * head[1])]
+    tri = [(x * S, y * S) for x, y in pts]
+    shaft = [(sx * S, sy * S), ((bx + ux * 4) * S, (by + uy * 4) * S)]
+    d.line(shaft, fill=WHITE, width=(width + 2 * halo) * S)
+    d.line(tri + tri[:2], fill=WHITE, width=2 * halo * S, joint="curve")
+    d.line(shaft, fill=BLUE, width=width * S)
+    d.polygon(tri, fill=BLUE)
 
 
 def wrap(d, text, f, width):
@@ -104,24 +116,22 @@ def save(im, code, ext="jpg"):
     print(out.name, im.size)
 
 
-def enclosure():
-    im = load(SRC / PHOTO)
-    im = im.crop((0, int(CROP[0] * im.height), im.width, int(CROP[1] * im.height)))
+def labeled_photo(photo, crop, fixes, code):
+    im = load(SRC / photo)
+    im = im.crop((0, int(crop[0] * im.height), im.width, int(crop[1] * im.height)))
     im = im.resize((WIDTH, round(im.height * WIDTH / im.width)), Image.LANCZOS).convert("RGBA")
     over, d = layer(im.size)
     bold, plain, num = font(36), font(32, False), font(34)
     boxes = []
-    for n, (problem, fix, targets, (x, y, *width)) in enumerate(C.HVB_FIXES, 1):
+    for n, (problem, fix, targets, (x, y, *width)) in enumerate(fixes, 1):
         w = width[0] if width else LABEL
         head, body = wrap(d, problem, bold, w - 100), wrap(d, fix, plain, w - 100)
         h = 36 + 44 * len(head) + 40 * len(body)
         boxes.append((n, targets, (x, y, x + w, y + h), head, body))
-    for _, targets, (l, t, r, b), *_ in boxes:  # leader lines first, so labels sit on top of them
-        for tx, ty in targets:
-            stroke(d, [(min(max(tx, l + 30), r - 30), min(max(ty, t), b)), (tx, ty)])
-    for _, targets, *_ in boxes:  # rings go on top of every line, so none gets crossed out
-        for tx, ty in targets:
-            target(d, tx, ty)
+    for _, targets, (l, t, r, b), *_ in boxes:  # arrows first, so labels sit on top of them
+        for tx, ty, *sx in targets:
+            start = (sx[0] if sx else min(max(tx, l + 30), r - 30), min(max(ty, t), b))
+            arrow(d, start, (tx, ty), head=(44, 20))
     for n, _, (l, t, r, b), head, body in boxes:
         box(d, (l, t, r, b), 12)
         d.ellipse([(l + 16) * S, (t + 18) * S, (l + 66) * S, (t + 68) * S], fill=WHITE)
@@ -134,7 +144,7 @@ def enclosure():
             d.text(((l + 82) * S, (y + 2) * S), line, font=plain, fill=WHITE)
             y += 40
     merge(im, over)
-    save(im, C.HVB_BEFORE[0])
+    save(im, code)
 
 
 def board(b):
@@ -167,17 +177,25 @@ def board(b):
     for loop in b["loops"]:
         stroke(d, rounded([px(*p) for p in loop]), width=8, closed=True)
 
+    for (cx, cy), rx, ry in b.get("circles", []):
+        squircle = lambda v: math.copysign(abs(v) ** (2 / 3), v)  # a slightly squared oval, so it clears the lettering
+        ring = [px(cx + rx * squircle(math.cos(i / 1500 * math.tau)), cy + ry * squircle(math.sin(i / 1500 * math.tau))) for i in range(1500)]
+        stroke(d, ring, width=8, closed=True)
+
     f = font(46)
-    for text, center, aim in b["notes"]:
+    boxes = []
+    for text, center, tips in b["notes"]:
         cx, cy = px(*center)
         lines = text.split("\n")
         bw = max(d.textlength(line, font=f) / S for line in lines) + 36
         bh = 54 * len(lines) + 22
         cx = min(max(cx, bw / 2 + 2), im.width - bw / 2 - 2)
-        if aim:
-            ax, ay = px(*aim)
-            stroke(d, [(min(max(ax, cx - bw / 2 + 24), cx + bw / 2 - 24), cy), (ax, ay)])  # leave from the near end
-            d.ellipse([(ax - 12) * S, (ay - 12) * S, (ax + 12) * S, (ay + 12) * S], fill=BLUE, outline=WHITE, width=3 * S)
+        boxes.append((lines, cx, cy, bw, bh, tips))
+    for _, cx, cy, bw, _, tips in boxes:  # arrows first, so no arrow crosses over a label
+        for tip in tips:
+            ax, ay = px(*tip)
+            arrow(d, (min(max(ax, cx - bw / 2 + 24), cx + bw / 2 - 24), cy), (ax, ay))  # leave from the near end
+    for lines, cx, cy, bw, bh, _ in boxes:
         box(d, (cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2))
         for i, line in enumerate(lines):
             d.text((cx * S, (cy - bh / 2 + 38 + 54 * i) * S), line, font=f, fill=WHITE, anchor="mm")
@@ -200,7 +218,8 @@ def mods():
 
 
 if __name__ == "__main__":
-    enclosure()
+    labeled_photo(PHOTO, CROP, C.HVB_FIXES, C.HVB_BEFORE[0])
+    labeled_photo(NEW_PHOTO, (0, 1), C.HVB_NEW_FIXES, C.HVB_AFTER[0])
     for b in C.HVB_BOARDS:
         board(b)
     mods()

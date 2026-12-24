@@ -228,12 +228,20 @@ def full_size(img, code):
     return f'<a href="{src}">{img}</a>'
 
 
-def hvb_fixes(where):
-    code, d = C.HVB_BEFORE
+def hvb_photo(title, shot, fixes, note, where):
+    code, d = shot
     img = full_size(pic(code, d, where, "../", "natural"), code)
-    items = "".join(f"<li><b>{problem}</b> {fix}</li>" for problem, fix, *_ in C.HVB_FIXES)
-    return (f'<div class="fixes"><h2>What was wrong, and how we fixed it</h2><figure>{img}<figcaption>{C.HVB_NOTE}</figcaption></figure>'
-            f'<ol>{items}</ol></div>')
+    items = "".join(f"<li><b>{problem}</b> {fix}</li>" for problem, fix, *_ in fixes)
+    foot = f"<figcaption>{note}</figcaption>" if note else ""
+    return f'<div class="fixes"><h2>{title}</h2><figure>{img}{foot}</figure><ol>{items}</ol></div>'
+
+
+def hvb_fixes(where):
+    return hvb_photo("KZ Battery pack internals", C.HVB_BEFORE, C.HVB_FIXES, C.HVB_NOTE, where)
+
+
+def hvb_after(where):
+    return hvb_photo("MZ Battery pack internals", C.HVB_AFTER, C.HVB_NEW_FIXES, "", where)
 
 
 def hvb_boards(where):
@@ -302,7 +310,7 @@ def sb_latch(where):
     return f'<figure class="slide"><a href="../photos/2.1i.jpg">{img}</a><figcaption>{C.SB_LATCH_NOTE}</figcaption></figure>'
 
 
-BLOCKS = {"@bms_poster": bms_poster, "@sb_swap": sb_swap, "@sb_wires": sb_wires, "@sb_ccm": sb_ccm, "@sb_board": sb_board, "@sb_latch": sb_latch, "@hvb_fixes": hvb_fixes, "@hvb_boards": hvb_boards, "@hvb_mods": hvb_mods, "@table": evo_table, "@slide": debrief_slide, "@michigan": michigan,
+BLOCKS = {"@bms_poster": bms_poster, "@sb_swap": sb_swap, "@sb_wires": sb_wires, "@sb_ccm": sb_ccm, "@sb_board": sb_board, "@sb_latch": sb_latch, "@hvb_after": hvb_after, "@hvb_fixes": hvb_fixes, "@hvb_boards": hvb_boards, "@hvb_mods": hvb_mods, "@table": evo_table, "@slide": debrief_slide, "@michigan": michigan,
           "@forms": esf_forms, "@schematics": esf_schematics}
 
 
