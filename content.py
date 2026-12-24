@@ -168,13 +168,23 @@ ESF_FORMS = [
                ("Charging", "charging"), ("Shutdown", "shutdown-circuit"), ("Datasheets", "datasheets")]),
 ]
 
-# Schematics shown on the ESF page: (picture name in esf/media, title, the tab it is on)
+# Schematics shown on the ESF page: (heading, [(picture name in esf/media, title, the tab it is on)])
+# The first of each group is shown full width, the rest two to a row.
 ESF_SCHEMATICS = [
-    ("2026-image1", "Inside the battery", "TS Schematics"),
-    ("2026-image2", "High voltage outside the battery", "TS Schematics"),
-    ("2026-image20", "Charging, high-voltage side", "Charging"),
-    ("2026-image19", "Charging shutdown circuit", "Charging"),
-    ("2026-image24", "Shutdown circuit", "Shutdown Circuit"),
+    ("Schematics I drew in 2026", [
+        ("2026-image1", "Inside the battery", "TS Schematics"),
+        ("2026-image2", "High voltage outside the battery", "TS Schematics"),
+        ("2026-image24", "Shutdown circuit", "Shutdown Circuit"),
+        ("2026-image20", "Charging, high-voltage side", "Charging"),
+        ("2026-image19", "Charging shutdown circuit", "Charging"),
+    ]),
+    ("Schematics I drew in 2025", [
+        ("2025-image2", "Inside the battery", "TS Schematics"),
+        ("2025-image1", "High voltage outside the battery", "TS Schematics"),
+        ("2025-image10", "Shutdown circuit", "Shutdown Circuit"),
+        ("2025-image7", "Charging, high-voltage side", "Charging"),
+        ("2025-image6", "Charging shutdown circuit", "Charging"),
+    ]),
 ]
 
 # High-voltage board page. The labeled pictures are drawn from these by annotate_hvb.py (run it after editing).
@@ -398,7 +408,7 @@ PROJECTS = [
     dict(slug="esf", chapter="fsae", code="2.6", title="Electrical Systems Forms", compact=True,
          lede="Formula SAE makes every electric team prove on paper that its car is safe. Here are two of ours to download.",
          facts=[],
-         pics=["The 2026 battery module, from the CAD render in that year's form"],
+         pics=["The schematic of the inside of the battery, from the 2026 form"],
          sections=[("@forms", None), ("@schematics", None)]),
 
     # ---- PEV

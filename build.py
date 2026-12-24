@@ -207,17 +207,22 @@ def esf_forms(where):
     return f'<div class="forms">{out}</div>'
 
 
+def esf_schematic(name, title, tab):
+    src = next((ROOT / "esf" / "media").glob(f"{name}.png"))
+    w, h = struct.unpack(">II", src.read_bytes()[16:24])
+    return (f'<figure style="flex:{w / h:.3f} 1 0"><a href="../esf/{name[:4]}.html#{name}">'
+            f'<img src="../esf/media/{src.name}" width="{w}" height="{h}" loading="lazy" alt="{title} schematic, {name[:4]}">'
+            f'<b>{title}</b><span>{name[:4]} form, {tab} tab</span></a></figure>')
+
+
 def esf_schematics(where):
-    figs = []
-    for name, title, tab in C.ESF_SCHEMATICS:
-        src = next((ROOT / "esf" / "media").glob(f"{name}.png"))
-        w, h = struct.unpack(">II", src.read_bytes()[16:24])
-        figs.append(f'<figure style="flex:{w / h:.3f} 1 0"><a href="../esf/{name[:4]}.html#{name}">'
-                    f'<img src="../esf/media/{src.name}" width="{w}" height="{h}" loading="lazy" alt="{title} schematic">'
-                    f'<b>{title}</b><span>{name[:4]} form, {tab} tab</span></a></figure>')
-    # two to a row; widths follow each drawing's shape, so a pair is the same height with no dead space
-    rows = "".join(f'<div>{"".join(figs[i:i + 2])}</div>' for i in range(0, len(figs), 2))
-    return f'<div class="schems"><h2>Schematics I drew</h2>{rows}</div>'
+    out = ""
+    for heading, pictures in C.ESF_SCHEMATICS:
+        figs = [esf_schematic(*p) for p in pictures]
+        # the first is full width; after it two to a row, widths following each drawing's shape so a pair is the same height
+        rows = [figs[:1]] + [figs[i:i + 2] for i in range(1, len(figs), 2)]
+        out += f'<div class="schems"><h2>{heading}</h2>' + "".join(f'<div>{"".join(r)}</div>' for r in rows) + "</div>"
+    return out
 
 
 def full_size(img, code):
