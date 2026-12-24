@@ -15,7 +15,7 @@
   --sun: #fcc63f;
   --sun-light: #fdd36b;
 }
-.fsae   { --accent: #b83f12; --tint: #fbeee7; }
+.fsae   { --accent: #1f4e85; --tint: #e9eff7; }
 .field  { --accent: #006b5b; --tint: #e4f2ee; }
 .virtus { --accent: #164cd1; --tint: #e8eefc; }
 .pev    { --accent: #a3216b; --tint: #f9e8f1; }
@@ -87,9 +87,6 @@ a:hover { text-decoration-thickness: 2px; }
 .block > h3 { font-size: 1.6rem; margin-bottom: 20px; }
 .block > .lead { max-width: 66ch; margin: -8px 0 24px; }
 
-.time { list-style: none; padding: 0; border-top: 1px solid var(--line); }
-.time li { display: grid; grid-template-columns: 190px minmax(0, 68ch); gap: 4px 32px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.time b { color: var(--accent); font-weight: 650; }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 32px 24px; }
 .tiles.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
@@ -157,30 +154,138 @@ figcaption { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--q
 .draw svg { display: block; width: 100%; height: auto; }
 .draw text { font: 400 12px var(--font); fill: var(--body); }
 .draw .strong { font-weight: 650; fill: var(--ink); }
+/* ---------- ESF page */
+.project .band.slim .wrap { display: block; padding-block: 20px 24px; }
+.slim .back { margin-bottom: 8px; }
+.slim h1 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.slim .intro { margin-top: 6px; max-width: none; }
+.forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 20px; }
+.story .forms section.form { display: flex; flex-direction: column; gap: 14px; padding: 22px 24px; background: var(--tint); border-radius: 8px; }
+.form ul { flex: 1; align-content: start; color: var(--ink); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions a { padding: 8px 14px; font-size: 15px; border: 1.5px solid var(--accent); border-radius: 6px; background: #fff; font-weight: 600; text-decoration: none; }
+.actions a.go { background: var(--accent); color: #fff; }
+.actions a:hover { text-decoration: underline; }
+.tabs-jump { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14.5px; border-top: 1px solid var(--line); padding-top: 12px; }
+.tabs-jump span { color: var(--quiet); }
+.schems h2 { margin-bottom: 12px; }
+.schems > div { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+.schems figure { min-width: 0; margin: 0; }
+.schems a { display: block; text-decoration: none; color: var(--quiet); font-size: 14.5px; }
+.schems img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 4px; margin-bottom: 6px; }
+.schems b { display: block; color: var(--accent); font-weight: 650; font-size: 16px; }
+.schems a:hover img { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+@media (max-width: 700px) { .schems > div { display: grid; gap: 18px; } }
 .next { border-top: 1px solid var(--line); }
 .next .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; padding-block: 26px; }
 .next a { font-weight: 600; }
 
 /* ---------- generations, side by side */
-.gens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.gens.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.gens .pic { aspect-ratio: 4 / 3; }
-.gens.sq .pic { aspect-ratio: 1; }
-.gens.r32 .pic { aspect-ratio: 3 / 2; }
-.gens figcaption { margin-top: 10px; }
-.gens figcaption b { display: block; color: var(--accent); font-weight: 650; }
-.wide + .gens { margin-top: 28px; }
-.compare { min-width: 0; }
-.compare h2 { font-size: 1.25rem; margin-bottom: 16px; }
-.compare > p { margin-top: 14px; max-width: 80ch; }
-.specs { overflow-x: auto; }
-.specs table { width: 100%; min-width: 560px; border-collapse: collapse; line-height: 1.4; }
-.specs th, .specs td { text-align: left; vertical-align: top; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); }
-.specs thead th { color: var(--accent); font-weight: 650; border-bottom-color: var(--ink); }
-.specs thead td { border-bottom-color: var(--ink); }
-.specs thead span { display: block; color: var(--quiet); font-weight: 400; font-size: 14px; }
-.specs tbody th { color: var(--quiet); font-weight: 400; width: 190px; }
-.specs tbody td { color: var(--ink); font-weight: 600; }
+.evo { min-width: 0; }
+.evo h2 { font-size: 1.6rem; margin-bottom: 12px; }
+.evo table { width: 100%; table-layout: fixed; border-collapse: collapse; line-height: 1.45; }
+.evo thead th, .evo thead td { position: sticky; top: 72px; z-index: 2; background: var(--paper); box-shadow: 0 1px 0 var(--ink); }
+.evo th, .evo td { text-align: center; vertical-align: middle; padding: 12px 10px; }
+.evo tr.photo th, .evo tr.photo td { vertical-align: top; }
+.evo tbody th, .evo tbody td { border-bottom: 1px solid var(--line); }
+.evo thead tr > :first-child { width: 150px; }
+.evo thead th { color: var(--accent); font-size: 1.15rem; font-weight: 650; }
+.evo thead span { display: block; color: var(--quiet); font-weight: 400; font-size: 14px; }
+.evo tbody th { color: var(--quiet); font-weight: 400; }
+.evo tr.text td, .evo td.all { color: var(--ink); font-weight: 600; }
+.evo tr.prose td { font-size: 15px; }
+.evo .aside { font-weight: 400; color: var(--quiet); font-size: 14px; }
+.evo tr.photo td.say { vertical-align: middle; color: var(--ink); font-weight: 600; }
+.evo ul { margin: 0; padding-left: 1.15em; display: grid; gap: 9px; text-align: left; }
+.evo li ul { margin-top: 5px; list-style-type: circle; color: var(--quiet); }
+.evo li::marker { color: var(--accent); }
+.evo .pic { aspect-ratio: 4 / 3; }
+.evo tr.sq .pic { aspect-ratio: 1; }
+.evo tr.r32 .pic { aspect-ratio: 3 / 2; }
+.evo figcaption { margin-top: 8px; font-size: 13.5px; }
+.story figure.slide { max-width: 1000px; margin-top: 16px; }
+/* header entries that scroll to their section: the whole entry is clickable */
+.facts .jump { position: relative; }
+.facts .jump a::after { content: ""; position: absolute; inset: 0; }
+#socal, #michigan { scroll-margin-top: 24px; }
+.story .par { margin-bottom: 26px; }
+.par h3, .results h3 { font-size: 1.1rem; margin-bottom: 8px; }
+#socal .results { max-width: 68ch; margin-top: 24px; }
+.par dl div { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 16px; padding: 7px 0; border-top: 1px solid var(--line); }
+.par dt { color: var(--quiet); font-weight: 600; }
+#michigan figure { margin-top: 14px; }
+#socal .team { max-width: 1000px; margin-top: 24px; }
+#socal .team .pic { aspect-ratio: auto; height: auto; }
+#michigan .shot-of .pic { object-position: center 75%; }
+#michigan .team .pic { aspect-ratio: auto; height: auto; }
+.slide .pic { aspect-ratio: auto; height: auto; }
+
+/* ---------- high-voltage board page */
+.pic.natural { aspect-ratio: auto; height: auto; }
+.ph.natural { aspect-ratio: 16 / 9; }
+.fixes h2, .boardswap h2 { font-size: 1.6rem; margin-bottom: 14px; }
+.fixes ol { display: none; margin-top: 14px; padding-left: 1.3em; }
+.fixes li { margin-bottom: 8px; }
+.fixes li b { display: block; color: var(--ink); }
+.fixes li::marker { color: var(--accent); font-weight: 650; }
+.fixes figcaption { margin-top: 10px; }
+.boardswap .pair { display: grid; grid-template-columns: var(--cols); gap: 12px; align-items: end; }
+.boardswap .keys { display: none; }
+.mods figure { margin-top: 16px; max-width: 560px; }
+.boardswap figure figcaption { margin: 0 0 8px; color: var(--ink); font-weight: 650; }
+.pic.board { background: none; border-radius: 0; }
+.boardswap table { width: 100%; max-width: 920px; margin-top: 24px; border-collapse: collapse; line-height: 1.45; }
+.boardswap th, .boardswap td { text-align: left; vertical-align: top; padding: 9px 16px 9px 0; border-bottom: 1px solid var(--line); }
+.boardswap thead th { color: var(--accent); }
+.boardswap tbody th { width: 150px; color: var(--quiet); font-weight: 400; }
+.boardswap tbody td { color: var(--ink); }
+@media (max-width: 800px) {
+  .fixes ol { display: block; } /* the labels in the photo are too small to read here */
+  .boardswap .pair { grid-template-columns: 1fr; }
+  .boardswap .keys { display: grid; gap: 12px; margin-top: 16px; }
+  .keys h3 { font-size: 1rem; margin-bottom: 4px; }
+  .keys ul { padding-left: 1.15em; }
+  .boardswap tbody th { width: 92px; }
+}
+
+/* ---------- safety board: who did what, before and after, CCM grounds */
+.sbline, .sbswap, .ccm { --me: #1d5fd1; --team: #1f7a45; }
+.sbline h2 { font-size: 1.6rem; margin-bottom: 10px; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; color: var(--ink); }
+.legend span { width: 16px; height: 16px; border-radius: 3px; background: var(--me); }
+.legend span.team { background: var(--team); margin-left: 14px; }
+.sbline { min-width: 0; } /* lets the diagram scroll on a phone instead of widening the page */
+.sbline figure.draw { max-width: 1040px; }
+.sbline svg text { font-size: 13px; fill: var(--ink); }
+.sbline svg text.q { font-size: 11.5px; fill: var(--quiet); }
+.sbline svg path { fill: none; stroke-width: 4; }
+.sbline svg path.team { stroke: var(--team); }
+.sbline svg path.me { stroke: var(--me); }
+.sbline svg path.next { stroke: var(--ink); stroke-width: 2; }
+.sbline svg circle { stroke: #fff; stroke-width: 2; }
+.sbline svg circle.team { fill: var(--team); }
+.sbline svg circle.me { fill: var(--me); }
+.sbline svg rect { stroke-width: 2.5; }
+.sbline svg rect.wall { fill: #fff4ed; stroke: #c2410c; }
+.sbline svg rect.done { fill: var(--tint); stroke: var(--ink); }
+@media (max-width: 800px) { .sbline .draw svg { min-width: 780px; } } /* scrolls sideways */
+.sbswap .pair { align-items: start; max-width: 1000px; }
+.sbswap a { display: block; }
+.sbswap .note { margin-top: 10px; color: var(--quiet); font-size: 15px; }
+.ccm > div { min-width: 0; } /* lets the wide diagram scroll on a phone */
+.sbwires .say { margin-top: 14px; max-width: 62ch; color: var(--ink); font-size: 1.15rem; }
+@media (max-width: 800px) { .sbwires .pair figure + figure { width: 100%; } }
+.ccm li b { color: var(--ink); }
+.ccm figure { margin-top: 20px; }
+.ccm figcaption { font-size: 15px; color: var(--quiet); margin-top: 8px; }
+.ccm svg rect { fill: var(--tint); stroke: var(--line); }
+.ccm svg rect.part { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.ccm svg .w { fill: none; stroke: var(--ink); stroke-width: 2; }
+.ccm svg .quiet { stroke: var(--me); stroke-width: 3.5; }
+.ccm svg .load { stroke: #c2410c; stroke-width: 7; }
+.ccm svg circle { fill: var(--ink); }
+.ccm svg text.q { fill: var(--me); font-weight: 650; }
+.ccm svg text.l { fill: #c2410c; font-weight: 650; }
 
 /* ---------- footer */
 .foot { background: var(--ink); color: #d5dde4; font-size: 16px; }
@@ -219,12 +324,18 @@ figcaption { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--q
 @media (max-width: 640px) {
   html { scroll-padding-top: 100px; }
   .cards { grid-template-columns: 1fr; }
-  .time li, .story section { grid-template-columns: 1fr; }
-  .gens, .gens.n3 { grid-template-columns: 1fr; }
-  .specs table { min-width: 0; font-size: 12.5px; table-layout: fixed; }
-  .specs th, .specs td { padding-right: 8px; overflow-wrap: break-word; }
-  .specs thead span { font-size: 11.5px; }
-  .specs tbody th { width: auto; }
+  .story section { grid-template-columns: 1fr; }
+  /* the Evo table stacks, each cell labeled with its generation */
+  .evo table, .evo tbody, .evo tr, .evo th, .evo td { display: block; }
+  .evo thead tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .evo thead td { display: none; }
+  .evo thead th { position: static; font-size: 13px; padding: 10px 4px; }
+  .evo thead span { font-size: 12px; }
+  .evo tbody th { padding: 26px 0 8px; border-bottom: 1px solid var(--ink); color: var(--ink); font-family: var(--head); font-weight: 700; font-size: 1.15rem; }
+  .evo td { padding: 10px 0; }
+  .evo td::before { content: attr(data-gen); display: block; color: var(--accent); font-weight: 650; font-size: 14px; margin-bottom: 4px; }
+  .evo td.all::before { display: none; }
+  .evo td.none { display: none; }
   .boards .r, .boards thead { display: none; }
   .scale-fig { display: none; } /* too small to read; the table lists every board */
   .boards { margin-top: 0; }

@@ -43,7 +43,7 @@ CHAPTERS = {
         dates="2025 to 2026",
         card_pic=("1c", "Gabe sitting on the lawn with a humanoid and two quadruped robots"),
         hover=("I designed, tested and repaired the electronics that ride on Field AI's robots, and supported them on site. "
-               "I brought GNSS covariance from over 30 m to under 1 m on four payloads, and recovered 10+ boards worth about $15K."),
+               "I brought GNSS covariance from over 30 m to under 1 m on four payloads, and recovered 10+ boards worth ~$15K."),
         role="Hardware Engineering Intern",
         when="January 2025 to July 2026",
         intro=("I worked on the payloads the robots carry: designing new hardware, finding out why things failed, "
@@ -83,14 +83,7 @@ CHAPTERS = {
 }
 
 # ------------------------------------------------------------- Formula SAE
-FSAE_TIMELINE = [
-    ("2023 to 2024", "Did the electrical side of the team's first battery retrofit alone, taking an undocumented car from 48 V to 80 V."),
-    ("November 2024", "Second place at the SoCal Shootout, the first podium in the program's history."),
-    ("2025 to 2026", "Rebuilt the electrical team from 4 members to more than 15, teaching EV architecture, high- and low-voltage systems and PCB design."),
-    ("June 2026", "Took UC Irvine's first electric car to FSAE Michigan and earned two technical inspection stickers."),
-]
 FSAE_ALSO = [
-    ("Electrical Systems Form", "Wrote the program's first one, the safety document FSAE requires before an EV can compete. The judge's feedback was “well executed.”"),
     ("Charger board", "Simplified the charging cart's wiring enough that general members could build it. Jumpers choose whether the battery management system or the charger handles the J1772 handshake."),
     ("Driver interface board", "Specified it and mentored a mechanical engineer through their first PCB. It replaced loose buttons and LEDs that kept breaking, and had no failures all season."),
     ("PCB workflow", "Moved the team from emailed files to GitHub, with KiCad as the single parts list. Ordering errors dropped."),
@@ -99,34 +92,170 @@ FSAE_ALSO = [
 # Ampeater Evo, generation by generation. Gen 0 is the car as found.
 EVO_PACKS = [
     ("Gen 0", "2.4b", "A 51 V golf-cart battery, shown with its charger"),
-    ("Gen 1", "2.4c", "Headway cylindrical cells, the first 80 V pack"),
+    ("Gen 1", "2.4c", "Headway cylindrical cells from the first 80 V pack"),
     ("Gen 2", "2.4d", "An A123 module rated 85.8 V and 5.05 kWh"),
 ]
-EVO_COMPARE = [  # title, photo shape, photos
-    ("Battery", "r43", EVO_PACKS),
-    ("High-voltage electronics", "sq", [
-        ("Gen 1", "2.4e", "Battery management board and relay in a printed enclosure"),
-        ("Gen 2", "2.4f", "Safety circuits and wiring together on one tray"),
+EVO_GENS = [  # name, date, nickname
+    ("Gen 0", "2023", "Glorified golf cart"),
+    ("Gen 1", "2023 to 2024", "Hot-rodded golf cart"),
+    ("Gen 2", "fall 2024", "FSAE spec attempt"),
+]
+# The Evo page is one table with a column per generation. Each row is one of:
+#   ("photo", title, shape, [(code, description), "a centered note" or None, per generation])
+#   ("text",  title, [short value, per generation])
+#   ("prose", title, [sentences or a list of bullets, per generation])
+#   ("all",   title, text that applies to every generation)
+EVO_TABLE = [
+    ("prose", "What I contributed", [
+        "Joined in September 2023. The car ran dual motors from a golf-cart battery, and nobody had documented how it was wired.",
+        ["Architected changes to the shutdown circuit to integrate the new BMS.",
+         "Designed, printed and installed the BMS enclosures.",
+         "Traced the undocumented wiring to understand the system. Did not document it&nbsp;:("
+         "<ul><li>Found that the precharge sequence was wired in the wrong order, engaging the precharge resistor last instead of first.</li></ul>",
+         "Did the initial design of the latch board that holds the car off after a fault, then passed it to a teammate."],
+        ["Led the electrical team of 3 members through a second overhaul.",
+         "Integrated the latch board, insulation monitoring and emergency stop."],
     ]),
-    ("Rear of the car", "sq", [
-        ("Gen 0", "2.4g", "Twin motors and controllers before the rebuilds"),
-        ("Gen 2", "2.4h", "The same end of the car after the second overhaul"),
+    ("photo", "Battery", "r43", [(code, d) for _, code, d in EVO_PACKS]),
+    ("photo", "Rear of the car", "sq", [
+        ("2.4g", "Dual motor controllers before the rebuilds"),
+        ("2.4k", "Main scope of change was the BMS integration"),
+        ("2.4h", "Enclosure hid the mess from judges"),
     ]),
-    ("At the track", "r32", [
-        ("Gen 0", "2.4i", "Evo at the track in October 2023"),
-        ("Gen 2", "2.4j", "The team with Evo at the SoCal Shootout"),
+    ("text", "Pack", ["Allied golf-cart battery", "3 × 25.6 V Headway modules", "A123 module"]),
+    ("text", "Chemistry", ["LiFePO4", "LiFePO4", "LiFePO4"]),
+    ("text", "Nominal voltage", ["51.2 V", "76.8 V", "85.8 V"]),
+    ("text", "Full voltage", ["58.4 V", "87.6 V", "93.6 V"]),
+    ("text", "Peak current", ["300 A", "1200 A", "1200 A"]),
+    ("text", "Capacity", ["105 Ah", "48 Ah", "58.8 Ah"]),
+    ("text", "Energy", ["~5 kWh",
+                        '3.7 kWh <span class="aside">(one of the packs was bad and caused premature undervoltage protection)</span>',
+                        "5.05 kWh"]),
+    ("text", "Battery weight", ["49 kg",
+                                '~50 kg <span class="aside">(pack weight alone, estimated from the Headway cells)</span>',
+                                '45 kg <span class="aside">(pack weight alone)</span>']),
+    ("text", "BMS", ["Integrated", "JK smart BMS", "Orion BMS 2"]),
+    ("all", "Motors", 'Dual Motenergy ME1507 <span class="aside">(each 14.5 kW continuous, 44 kW peak, 134 Nm)</span>'),
+    ("all", "Controllers", 'Dual Kelly KLS96601 <span class="aside">(each 24 to 96 V, 240 A continuous, 600 A peak)</span>'),
+    ("photo", "High-voltage electronics", "sq", [
+        "Integrated BMS sealed in pack",
+        ("2.4e", "Battery management board and relay in a printed enclosure"),
+        ("2.4f", "Included FSAE-required electronics; significant scope increase"),
+    ]),
+    ("photo", "At the track", "r32", [
+        ("2.4i", "Evo at the track in October 2023"),
+        "Gen 2 came before the next Shootout",
+        ("2.4j", "The team with Evo at the SoCal Shootout"),
+    ]),
+    ("prose", "Competition", [
+        "Dead last",
+        "N/A",
+        'Passed technical inspection at the SoCal Shootout. Finished second, the program\'s first podium. '
+        '<a href="competition-debriefs.html">Read the debrief</a>',
     ]),
 ]
-EVO_SPECS = [  # what, gen 0, gen 1, gen 2
-    ("Battery", "Allied golf-cart battery", "Headway 38120 cells", "A123 module"),
-    ("Chemistry", "LiFePO4", "LiFePO4", "LiFePO4"),
-    ("Nominal voltage", "51.2 V", "About 80 V", "85.8 V"),
-    ("Capacity", "105 Ah", "8 Ah cells", "58.8 Ah"),
-    ("Energy", "About 5 kWh", "—", "5.05 kWh"),
-    ("Battery weight", "49 kg", "—", "45 kg"),
-    ("BMS", "—", "JK smart BMS", "Orion BMS 2"),
+# The forms on the ESF page. The files are in files/; after changing one, run esf_view.py too.
+# "tabs" are shortcuts into the web copy: (label, tab name in lower case, spaces as dashes)
+ESF_FORMS = [
+    dict(year="2025", title="2025: our first one", file="AER-2025-ESF.xlsx",
+         points=["The program’s first ESF, and I wrote it."],
+         tabs=[("Schematics", "ts-schematics"), ("Battery", "accumulator"), ("Precharge", "prechargedischarge"),
+               ("Charging", "charging"), ("Shutdown", "shutdown-circuit"), ("Datasheets", "datasheets")]),
+    dict(year="2026", title="2026: the judge liked it", file="AER-2026-ESF.xlsx",
+         points=["The judge on our schematics: “well-executed. They are clear and show that requirements are met.”",
+                 "The car we took to Michigan."],
+         tabs=[("Schematics", "ts-schematics"), ("Battery", "tractive-battery"), ("Precharge", "prechargedischarge"),
+               ("Charging", "charging"), ("Shutdown", "shutdown-circuit"), ("Datasheets", "datasheets")]),
 ]
-EVO_SAME = "Unchanged throughout: two Motenergy ME1507 motors and two Kelly KLS96601 controllers, rated 24 to 96 V."
+
+# Schematics shown on the ESF page: (picture name in esf/media, title, the tab it is on)
+ESF_SCHEMATICS = [
+    ("2026-image1", "Inside the battery", "TS Schematics"),
+    ("2026-image2", "High voltage outside the battery", "TS Schematics"),
+    ("2026-image20", "Charging, high-voltage side", "Charging"),
+    ("2026-image19", "Charging shutdown circuit", "Charging"),
+    ("2026-image24", "Shutdown circuit", "Shutdown Circuit"),
+]
+
+# High-voltage board page. The labeled pictures are drawn from these by annotate_hvb.py (run it after editing).
+# (problem, fix, points on the photo, top-left corner of the label)
+HVB_FIXES = [
+    ("Fuse block and all its wiring", "Removed. One 12 V feed comes in and the board passes it on.", [(325, 345)], (24, 28)),
+    ("Splice buried under tape", "Gone. CAN branches on HVB.", [(1095, 725)], (700, 190)),
+    ("Relay connectors could be swapped", "One keyed connector for both coils.", [(1400, 525)], (1420, 28)),
+    ("CAN splices hidden in sleeving", "No splices. Every CAN device plugs into the board.", [(385, 805)], (24, 1150)),
+    ("Many lugs stacked on one post*", "High-voltage devices now feed from HVB.", [(715, 865), (1050, 935)], (690, 1150)),
+    ("Seven inline fuses", "Down to 2. The other branches are fused on HVB.", [(775, 1005), (1140, 1005)], (1880, 955, 500)),
+]
+HVB_NOTE = "*No inline fuses is a rules violation"  # footer under the photo
+HVB_BEFORE = ("2.2b", "Last year's high-voltage enclosure, with each problem and its fix labeled")
+
+# Board pictures. Positions are mm from the board's top-left corner; a note is (text, center, point it aims at).
+# "pad" is the room left and right of the board for labels. Both pictures use the same scale.
+HVB_BOARDS = [
+    dict(code="2.2c", label="Before: my teammate's precharge board", desc="The original precharge board, with its voltage sense circled",
+         src="pics/AER/KZ:MZ/PCC old board top.png", size=(170.3, 151.7), pad=(13, 2), height_side="left",
+         loops=[
+             [(40.4, -0.4), (124.7, -0.4), (124.7, 19.5), (97.6, 19.5), (97.6, 35.6), (40.4, 35.6)],
+         ],
+         notes=[("Voltage sense", (82.5, -3.0), None)]),
+    dict(code="2.2d", label="After: my refresh", desc="The refreshed board, with each change labeled",
+         src="pics/AER/KZ:MZ/PCC new board top.png", size=(123.5, 151.7), pad=(24, 53), height_side="right",
+         loops=[
+             [(40.9, 0.7), (85.4, 0.7), (85.4, 12.2), (88.2, 12.2), (88.2, 55.5), (40.9, 55.5)],
+             [(59.7, 84.9), (72.3, 84.9), (72.3, 103.5), (46.7, 103.5), (46.7, 120.2), (26.7, 120.2), (26.7, 109.6), (38.2, 109.6), (38.2, 92.3), (59.7, 92.3)],
+         ],
+         notes=[
+             ('High-accuracy components & tighter layout', (97.7, -10.5), (64.6, 0.7)),
+             ('Voltage sense', (64.6, 6.8), None),
+             ('Low-bias amp', (73.9, 59.6), None),
+             ('TVS\nfor CAN', (-12.0, 42.7), (10.2, 42.7)),
+             ('HV outputs on board:\nfewer lugs on posts', (154.4, 37.0), (102.9, 37.0)),
+             ('BMS / bulkhead inputs swappable', (31.5, 67.0), None),
+             ('Tabs down:\nprevents shorts', (60.6, 77.9), (40.0, 77.9)),
+             ('RTML', (53.2, 98.7), None),
+             ('CAN / 12 V:\nidentical outputs', (16.9, 133.2), None),
+         ]),
+]
+HVB_COMPARE = [  # (what, before, after)
+    ("Size", "170 × 152 mm", "124 × 152 mm"),
+    ("Functions", "Precharge", "Precharge, ready-to-move light, fusing, HV/LV/CAN distribution"),
+    ("Sense", "Voltage", "Voltage, 2 × resistor temp, safety bus voltage, low-bias amp (TLV2372)"),
+    ("Poka-yoke", "IR coils easily swapped", "IR coils can’t be swapped. 4-pin power/CAN and 6-pin input/BMS are standard, swappable ports"),
+]
+# The divider rework. The outlines follow "HV mods circled.png"; points are pixels in that file.
+HVB_MODS = dict(
+    code="2.2e", desc="Back of the board with both reworked voltage sense dividers circled",
+    photo="pics/AER/KZ:MZ/MZ HVB MODS. PLS CIRCLE MODS.HEIC",
+    crop=(0, 569, 2983, 3929),  # the part of the photo the template shows
+    template=(-21.0, 568.7, 0.416),  # template pixel = (photo pixel - origin) * scale
+    loops=[
+        [(492,435),(538,445),(594,486),(643,535),(699,573),(744,625),(767,674),(765,730),(741,768),(702,780),(667,757),(639,708),(622,645),(587,601),(545,566),(489,531),(447,482),(439,451),(461,435)],
+        [(297,716),(349,720),(412,751),(489,786),(535,811),(559,853),(563,922),(563,1034),(559,1125),(538,1164),(489,1178),(440,1164),(405,1122),(398,1062),(412,992),(435,936),(433,895),(391,867),(314,825),(266,779),(259,748),(273,727)],
+    ],
+    text="Adding the buffer turned out to be a good call. Its ultra-low input bias current made it possible to raise both sense "
+         "dividers (circled) to 50 MΩ and keep the readings accurate, so we met the leakage requirement and passed re-tech the next day. "
+         "<a href=\"competition-debriefs.html#michigan\">Read the competition debrief</a>.",
+)
+
+DEBRIEF_SLIDE = ("2.3d", "Team debrief slide after the 2024 SoCal Shootout, listing the problems on track and their fixes")
+DEBRIEF_TEAM_PIC = ("2.4j", "The team with Evo at the SoCal Shootout")  # same photo as on the Evo page
+# (issue, problem, action, result, (photo code, caption) or None)
+MICHIGAN_ISSUES = [
+    ("Contactors would not close",
+     "Both contactors would not close.",
+     "Used the low-voltage sense I had added to the high-voltage board to diagnose a contactor brownout, then raised the low-voltage bus from 12 V to 14 V to compensate.",
+     "The car started the morning of competition for the first time.",
+     None),
+    ("Battery leakage",
+     "Failed battery inspection on a new limit for leakage between the contactor poles.",
+     "Reworked the voltage dividers on the high-voltage board to use more than 50 MΩ total resistance. The very low input bias current op-amp I had specified kept the readings accurate.",
+     "Passed battery re-inspection the next day.",
+     ("2.3c", "Reworked voltage dividers on the high-voltage board, circled")),
+]
+SOCAL_OUTCOME = "Passed technical inspection and finished second, the program's first podium."
+MICHIGAN_OUTCOME = "Two inspection stickers in the program's first EV entry. A technical inspector called ours the “best Orion-based battery.”"
+MICHIGAN_PIC = ("2.3e", "The team with the car at FSAE Michigan")
 
 # ---------------------------------------------------------------- Field AI
 FIELD_PROTOTYPE = dict(
@@ -163,81 +292,76 @@ VIRTUS_INVENTORY_PIC = ("4c", "Labeled parts drawers beside an assembly guide sh
 # code is the page number inside its chapter; pics are lettered from it.
 PROJECTS = [
     # ---- Formula SAE
-    dict(slug="ampeater-evo", chapter="fsae", code="2.4", title="Ampeater Evo",
-         lede="The car I learned on. Over two rebuilds it went from an undocumented 48 V car to an 86 V car that took the program to its first podium.",
-         facts=[("Pack voltage", "51 V to 86 V"), ("Pack energy", "5 kWh, before and after"), ("Top speed", "About 60% higher"), ("SoCal Shootout 2024", "2nd place")],
+    dict(slug="ampeater-evo", chapter="fsae", code="2.4", title="Ampeater Evo", table=True,
+         card="UCI's first post-COVID reset electric car. Follow its 3 overhauls to its first podium. Click to read more.",
+         lede="Over the course of 2 years, I led the electrical changes for two tractive battery upgrades, increasing voltage from 51 V to 86 V nominal and current from 300 A to 1200 A peak.",
+         facts=[("Pack voltage", "51 V to 86 V"), ("Peak current", "300 A to 1200 A"), ("Top speed", "~60% higher"), ("SoCal Shootout 2024", "2nd place")],
          pics=["Evo on its second-generation electronics, driving at UCI before the Shootout"],
-         sections=[
-             ("Where it started", "<p>The car I joined in September 2023, generation 0 here, ran two motors from a 48 V golf-cart battery, and nobody had documented how it was wired.</p>"),
-             ("@specs", None),
-             ("@compare", None),
-             ("Gen 1, 2023 to 2024", ["Did the electrical side of the first retrofit alone.",
-                              "Traced the undocumented wiring and replaced large parts of it.",
-                              "Compared and ranked battery cells against the car's requirements, then moved the car to 80 V with a new battery management system.",
-                              "Designed, prototyped and tested the latch board that holds the car off after a fault.",
-                              "Designed and printed enclosures for the electronics and moved the isolation contactors into their own modules."]),
-             ("Gen 2, fall 2024", ["Led the electrical team through a second overhaul before the SoCal Shootout.",
-                              "Changed to an A123 lithium iron phosphate pack monitored by an Orion BMS 2.",
-                              "Integrated the safety circuits: latch board and reset buttons, insulation monitoring and emergency stop. A battery fault now opens the latch and stops charging.",
-                              "Our embedded group logged both motor controllers and the battery over CAN, so faults could be traced at the track."]),
-             ("What broke at the track", ["The precharge resistor overheated from current drawn at idle. We made the controllers programmable at idle and planned automatic precharge.",
-                              "The battery management system faulted at low load. Reversing the current sensor polarity in software fixed it.",
-                              "It faulted again after transport. Reseating the connectors cured it for good.",
-                              "A motor cable beside a sensor wire caused interference.",
-                              "Cells drifted out of balance and faulted during charging, so we stopped charging and let the system balance them.",
-                              "The motor controllers kept cutting out. We limited them from 80 kW to 17 kW to keep running.",
-                              "Crowded wiring made every one of these slower to find. We took that into the next car."]),
-             ("Result", "<p>Evo passed technical inspection at the SoCal Shootout in November 2024 and finished second, the first podium in the program's history.</p>"),
-         ]),
+         sections=[("@table", None)]),
 
     dict(slug="safety-board", chapter="fsae", code="2.1", title="Safety board",
-         lede="Four safety and power systems on one board, designed in a week when the space for electronics shrank.",
+         lede="Three safety circuits (BSPD, latch and TSSI) and the car's power distribution on one board, consolidated in a single week over winter break.",
+         header_class="natural board",  # a cut-out render, shown whole with nothing behind it
          facts=[("Board area", "67% smaller"), ("Components", "170"), ("Layers", "4"), ("Design time", "1 week")],
-         pics=["Assembled safety board, three-quarter view", "Bare board from above, showing the split ground and labeled fuses", "Board installed in the car's low-voltage enclosure"],
-         figure="safety",
+         pics=["Assembled safety board, three-quarter view", "The assembled board on the bench", "3D render of the bare board, with its labeled fuses and connectors"],
          sections=[
              ("Why", "<p>A late chassis change to pass the FSAE template check left far less room for the low-voltage electronics. Brake plausibility (BSPD), fault latching, status lights (TSSI) and power distribution each had their own board, and they no longer fit.</p>"),
-             ("What I did", ["Led the consolidation of all four systems, plus the DC-DC converter, onto one 4-layer board with two teammates.",
-                             "Kept the return path for power loads separate from the quiet ground used by sensor inputs, so load current could not disturb the brake safety circuit.",
-                             "Gave the brake current sensor its own regulator, away from the noisy 5 V telemetry rail.",
-                             "Fused every circuit and printed fuse ratings and pinouts on the board, so a fault can be found at the track without a schematic.",
-                             "Keyed the shutdown connectors so a wiring mistake cannot bypass the safety loop."]),
-             ("Result", "<p>The board area fell from about 43,900 to 14,500 mm², and each bulkhead now has a single connector with no splices inside the enclosure. Inspectors at Michigan checked that the shutdown circuit could not be bypassed.</p>"),
+             ("@sb_timeline", None),
+             ("@sb_swap", None),
+             ("@sb_wires", None),
+             ("What I did", ["Completed the layout of 3 existing circuits and the DC-DC converter as a single dense 4-layer board.",
+                             "Keyed the shutdown connectors so a wiring mistake cannot bypass the safety loop.",
+                             "Added hardware low-pass filters to reduce sensor noise."]),
+             ("Result", "<p>The board area fell from ~43,900 to 14,500 mm², and each bulkhead now has a single connector with no splices inside the enclosure. Inspectors at Michigan checked that the shutdown circuit could not be bypassed.</p>"),
+             ("@sb_ccm", None),
          ]),
     dict(slug="high-voltage-board", chapter="fsae", code="2.2", title="High-voltage board",
-         lede="Precharge, ready-to-move logic, fusing and distribution on one board inside the high-voltage enclosure.",
+         lede="I refreshed a teammate's precharge board into the one board inside the battery: precharge, ready-to-move, high-voltage fusing and CAN.",
          facts=[("Footprint", "56% smaller"), ("Voltage noise", "60 to 3 Vpp"), ("Inline fuses", "7 down to 2"), ("Components", "150")],
-         pics=["Assembled high-voltage board, three-quarter view", "Open high-voltage enclosure with the board wired in", "Plot of the voltage reading before and after the redesign"],
+         pics=["The new board installed in this year's battery"],
+         natural=True,  # show the header photo uncropped
          sections=[
-             ("Why", "<p>The precharge controller, ready-to-move board, fuse block and five CAN splices were spread through the enclosure, with wiring running between all of them. The previous season also had recurring CAN failures.</p>"),
-             ("What I did", ["Took over the stalled design and merged everything into one 2-layer board. Every device now plugs into a connector.",
-                             "Chose parts with lower offset and temperature drift for voltage sensing and reworked the routing. Peak-to-peak noise in the reading dropped from 60 V to 3 V.",
-                             "Added surge protection (TVS) on the CAN lines. The recurring failures stopped.",
-                             "Keyed the connectors so high and low voltage cannot be swapped."]),
-             ("Result", "<p>The board passed battery inspection at Michigan. Its onboard voltage sensing also helped find the fault that was stopping the car from starting: see <a href=\"fsae-michigan.html\">FSAE Michigan</a>.</p>"),
+             ("@hvb_fixes", None),
+             ("@hvb_boards", None),
+             ("What I did", ["Consolidated precharge, ready-to-move circuit, high-voltage fusing and the CAN wiring onto one 2-layer board.",
+                             "We added a low-input-bias-current voltage sense buffer (TLV2372), which turned out to be fortunate: without it, we couldn't have increased the divider resistance to 50 MΩ to re-tech and meet the &gt;50 MΩ contactor leakage requirement.",
+                             "Improved component quality and tighter layout resulted in voltage sense noise dropping from 60 V to 3 V peak to peak.",
+                             "Added TVS, eliminating previous CAN transceiver failures.",
+                             "Keyed the connectors so high and low voltage cannot be swapped.",
+                             "Added safety daisy chain voltage (SDC) sense."]),
+             ("@hvb_mods", None),
+             ("Result", "<p>Passed battery re-inspection at Michigan the next day, after a rework of its voltage dividers. SDC voltage sensing also helped find the fault that was stopping the car from starting: see <a href=\"competition-debriefs.html\">competition debriefs</a>.</p>"),
          ]),
-    dict(slug="fsae-michigan", chapter="fsae", code="2.3", title="FSAE Michigan",
-         lede="UC Irvine's first electric entry, and two faults that had to be fixed at the competition.",
-         facts=[("When", "June 2026"), ("Inspections passed", "Battery, mechanical"), ("Electrical team", "4 to 15+")],
-         pics=["The team working on the car at night during competition week", "The car on the paddock with the driver seated", "Reworked voltage dividers on the high-voltage board, close up"],
-         sections=[
-             ("Battery leakage", "<p>We failed battery inspection on a new limit for leakage between the battery's poles. I reworked the voltage dividers on the high-voltage board to a much higher resistance. That only worked because I had specified an op-amp with very low input bias current, so the readings stayed accurate. We passed re-inspection the same day.</p>"),
-             ("Precharge brownout", "<p>The car would not start: its low-voltage supply sagged during precharge. Using the voltage sensing on the high-voltage board, I traced the sag to an interlock carrying more than its rated current. Raising the low-voltage bus from 12 V to 14 V gave the inverter enough headroom, and the car started that night.</p>"),
-             ("Result", "<p>Two inspection stickers in the program's first EV entry. A technical inspector called ours the “best Orion-based battery.”</p>"),
-         ]),
+    dict(slug="competition-debriefs", chapter="fsae", code="2.3", title="Competition debriefs",
+         lede="What went wrong at each competition and what fixed it.",
+         facts=[("SoCal Shootout 2024", "2nd place"), ("FSAE Michigan 2026", "Battery and mechanical passed")],
+         jump={"SoCal Shootout 2024": "socal", "FSAE Michigan 2026": "michigan"},  # header entry -> section it scrolls to
+         pics=["The team working on the car at night during competition week"],
+         sections=[("@slide", None), ("@michigan", None)]),
 
     dict(slug="custom-bms", chapter="fsae", code="2.5", title="Custom battery management system",
          lede="A distributed battery management system, designed by a team of four to replace the car's off-the-shelf unit.",
-         facts=[("Team", "4"), ("Battery", "420 V, 5 modules"), ("Layers", "4")],
+         facts=[],
          pics=["The senior design team with its poster and hardware on the table",
                "Assembled monitoring board on the bench, two ICs side by side",
                "Board on the bench during testing, with a multimeter and test leads"],
          sections=[
-             ("Why", "<p>The car's off-the-shelf Orion BMS 2 took up about 20% of the high-voltage battery's volume, needed more than 400 hand crimps and meant routing over 200 high-voltage wires.</p>"),
-             ("What I did", ["Designed the schematic and 4-layer layout of a prototype monitoring board.", "Hand-soldered the prototype."]),
-             ("The system", "<p>One board per battery module, each with two TI BQ79656 monitoring ICs that measure cell voltages and temperatures and balance the cells. The boards daisy-chain to a controller through isolating transformers, and the controller talks to the car over CAN.</p>"),
-             ("Team results", "<p>The system detected over-voltage, under-voltage, open-wire and temperature faults, balanced cells through discharge resistors and connected to the vehicle's CAN bus. The design would cut battery volume by 20% and the crimps to 20.</p>"),
+             ("Why", "<p>The car's off-the-shelf Orion BMS 2 took up ~20% of the high-voltage battery's volume, needed more than 400 hand crimps and meant routing over 200 high-voltage wires.</p>"),
+             ("What I did", ["Did the 4-layer layout of the BMS board and hand-soldered it.",
+                             "Soldered six TI BQ79656-Q1 monitoring ICs by hand, each a 64-pin HTQFP (10\u00a0×\u00a010 mm, 0.5 mm pitch)."]),
+             ("Results", ["Got the chip to wake.",
+                          "Verified that signals crossed the isolation.",
+                          "The chip did not respond. Possible causes: a missing protection resistor or a poor ground tie."]),
+             ("What I learned", ["Practiced PCB design in Altium.",
+                                 "Learned to use rooms to repeat chunks of a circuit."]),
+             ("@bms_poster", None),
          ]),
+
+    dict(slug="esf", chapter="fsae", code="2.6", title="Electrical Systems Forms", compact=True,
+         lede="Formula SAE makes every electric team prove on paper that its car is safe. Here are two of ours to download.",
+         facts=[],
+         pics=["The 2026 battery module, from the CAD render in that year's form"],
+         sections=[("@forms", None), ("@schematics", None)]),
 
     # ---- PEV
     dict(slug="scooter-battery", chapter="pev", code="5.1", title="Scooter battery build",
@@ -256,7 +380,7 @@ PROJECTS = [
     # ---- Field AI
     dict(slug="shore-power", chapter="field", code="3.1", title="Shore Power",
          lede="A bench supply that gives a robot payload power and Ethernet from one front panel. I designed the board, enclosure and harness.",
-         facts=[("Units in use", "About 15"), ("Output", "48 V DC"), ("Enclosure", "173 × 114 × 71 mm, printed")],
+         facts=[("Units in use", "~15"), ("Output", "48 V DC"), ("Enclosure", "173 × 114 × 71 mm, printed")],
          pics=["Finished Shore Power box, front panel with switch, Ethernet and power outputs", "Exploded view of the printed enclosure and interface board", "Interface board on its own", "Several finished units together"],
          sections=[
              ("Why", "<p>Technicians needed to power a payload and connect it to a network on the bench, and to build more of these units themselves.</p>"),
@@ -290,7 +414,7 @@ PROJECTS = [
     dict(slug="robot-shutdowns", chapter="field", code="3.4", title="Robot shutdowns",
          lede="Robots were shutting down in use, and current spikes were getting the blame.",
          facts=[("Suspected", "Current spikes"), ("Actual cause", "Overheating internal sensor")],
-         pics=["Electronic load pulling about 140 W from the robot's battery, with battery temperatures on the phone", "Electronic load carried alongside the robot for an outdoor test"],
+         pics=["Electronic load pulling ~140 W from the robot's battery, with battery temperatures on the phone", "Electronic load carried alongside the robot for an outdoor test"],
          sections=[
              ("The theory", "<p>Our quadrupeds were shutting down, and the suspicion was that the payload drew more current than the robot's battery could supply.</p>"),
              ("The test", ["Loaded the battery with an electronic load and measured how far its voltage sagged.", "Took the test outside with the robot as well as on the bench.", "Watched the battery's own temperature readings throughout."]),
@@ -299,7 +423,7 @@ PROJECTS = [
          ]),
     dict(slug="board-repair", chapter="field", code="3.5", title="Power board debugging and repair",
          lede="Keeping payloads shipping by repairing power distribution boards (PDBs) when replacements were scarce.",
-         facts=[("Boards recovered", "10+"), ("Value", "About $15K")],
+         facts=[("Boards recovered", "10+"), ("Value", "~$15K")],
          pics=["Power distribution board, top side", "Tray of boards waiting for test", "Replacement microcontroller or trace repair under magnification"],
          sections=[
              ("Why", "<p>Every payload needs a PDB, and during a production ramp we could not get enough of them. I did not design this board, but I became one of the two people at the company who knew it best.</p>"),
@@ -359,7 +483,7 @@ BOARD_GROUPS = [
 BOARDS = [
     dict(n=1, slug="battery-charger", title="6S battery charger", purpose="Charges a six-cell drone battery from a 24 V supply",
          layers=4, size=[(75.08, 52.57)], parts="36",
-         lede="A buck-boost charger for six-cell lithium-ion drone batteries, from blank schematic to fabrication files in about two days.",
+         lede="A buck-boost charger for six-cell lithium-ion drone batteries, from blank schematic to fabrication files in ~2 days.",
          facts=[("Input", "18 to 32 V"), ("Output", "25.2 V, 2 A")],
          bullets=["Built around the LT8390, which can step the input up or down to hold the charge voltage.",
                   "Constant-current, constant-voltage charging at 300 kHz, with four 60 V MOSFETs.",
@@ -373,7 +497,7 @@ BOARDS = [
          bullets=["Two BQ77915 protection ICs, stacked to cover six cells.",
                   "Controls charging only, so a protection trip cannot cut power to a drone in use.",
                   "An ideal-diode charge path wastes far less heat than a standard diode.",
-                  "Schematic to fabrication files in about two days. I hand-soldered the TSSOP-24 parts."],
+                  "Schematic to fabrication files in ~2 days. I hand-soldered the TSSOP-24 parts."],
          extra=None,
          pics=["Battery management board, component side", "Charger and management board stacked inside the printed enclosure"]),
     dict(n=3, slug="fuse-boards", title="Fuse boards", purpose="Fused power distribution with 4, 6 or 8 outputs",
@@ -479,4 +603,30 @@ TOOLS = [
     ("Design", "KiCad, Altium Designer, SolidWorks, Fusion 360"),
     ("Hardware", "Fine-pitch soldering and rework, oscilloscope, logic analyzer, crimping and harnessing, 3D printing"),
     ("Languages", "English and Portuguese (fluent), German and Spanish (conversational)"),
+]
+
+# ------------------------------------------------------------- safety board page
+SB_LANES = ["BSPD", "Latch", "TSSI"]
+SB_STAGES = [("Schematic", ""), ("Bench", "test"), ("Vehicle", "bench test"), ("Redesign", ""),
+             ("Schematic", "capture"), ("Layout", ""), ("Tested", "on car")]
+SB_MINE = 2       # the first two latch stages were mine
+SB_REDESIGN = 3   # only the latch went through this stage
+SB_ENDS = [("Didn't fit", "chassis change"), ("One board", "1 week, winter break")]
+
+SB_SHOTS = [  # code, label, crop width in the source photo (keeps relative size), description
+    ("2.1d", "Before: separate boards and a DC-DC brick", 730, "The old enclosure with each piece outlined: BSPD, DC-DC converter, latch, TSSI and power distribution"),
+    ("2.1e", "After: one board", 410, "The new safety board with the same pieces outlined in the same colors, plus the CCM helper and speaker amp"),
+]
+
+SB_WIRES_NOTE = "Both of these have a lot of wires and suck to work on. But at least the safety board has significantly fewer connections to misconnect. And it fits in the car!"
+SB_WIRES = [  # code, label, width over height (so both photos come out the same height), description
+    ("2.1f", "Before: last year's car", 1.11, "Last year's low-voltage enclosure buried under its wiring"),
+    ("2.1g", "After: this year's car", 2.0, "This year's enclosure with the safety board and its harness"),
+]
+
+SB_CCM = [
+    "A planned CCM revision was cut, so the safety board took on its improvements: the sensor connectors, extra filtering and the speaker amp.",
+    "<b>Extra hardware filtering.</b> Added capacitors and series resistors on both pedal position sensors, both brake pressure sensors, four wheel and shock sensors and the speaker signal.",
+    "<b>The problem.</b> The CCM takes its power from the safety board. When a pump or another output switched on, its current dropped voltage along the return wire, which shifted the CCM's ground against the board's and put an error on signals passing between them.",
+    "<b>The fix.</b> A separate local ground on the safety board for the sensors and their filters: a quiet return to the CCM that carries no load current.",
 ]

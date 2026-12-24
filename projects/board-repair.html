@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&amp;family=Poppins:wght@400;600&amp;display=swap">
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=1fb892bf">
 </head>
 <body class="project field">
 <a class="skip" href="#main">Skip to content</a>
@@ -19,8 +19,8 @@
 <article>
 <div class="band"><div class="wrap"><div><a class="back" href="../index.html#field">Back to Field AI</a><h1>Power board debugging and repair</h1><p class="intro">Keeping payloads shipping by repairing power distribution boards (PDBs) when replacements were scarce.</p></div>
 <div class="pic ph " role="img" aria-label="Photo placeholder 3.5a: Power distribution board, top side"><b>pic 3.5a</b><span>Power distribution board, top side</span></div></div></div>
-<div class="wrap"><dl class="facts"><div><dt>Boards recovered</dt><dd>10+</dd></div><div><dt>Value</dt><dd>About $15K</dd></div></dl>
-<div class="story"><section><h2>Why</h2><div><p>Every payload needs a PDB, and during a production ramp we could not get enough of them. I did not design this board, but I became one of the two people at the company who knew it best.</p></div></section><section><h2>Repairs</h2><div><ul><li>Replaced a 64-pin microcontroller and reflashed the firmware.</li><li>Rebuilt connectors that had torn their pads off, wiring straight to the surviving traces. One of those boards later came back from a customer still working.</li><li>Traced faults to the component, usually fixing them with the first part replaced.</li></ul></div></section><section><h2>Fan control fault</h2><div><p>A substitute fan stopped responding to speed commands. Its control input drew more current than the microcontroller pin could supply. I drove the line from a spare 5 V output instead, which restored control and protected the microcontroller before units shipped.</p></div></section><section><h2>Sharing it</h2><div><p>I walked coworkers through the board so repairs did not depend on me.</p></div></section><div class="gallery"><div class="pic ph " role="img" aria-label="Photo placeholder 3.5b: Tray of boards waiting for test"><b>pic 3.5b</b><span>Tray of boards waiting for test</span></div><div class="pic ph " role="img" aria-label="Photo placeholder 3.5c: Replacement microcontroller or trace repair under magnification"><b>pic 3.5c</b><span>Replacement microcontroller or trace repair under magnification</span></div></div></div></div>
+<div class="wrap"><dl class="facts"><div><dt>Boards recovered</dt><dd>10+</dd></div><div><dt>Value</dt><dd>~$15K</dd></div></dl>
+<div class="story"><section><h2>Why</h2><div><p>Every payload needs a PDB, and during a production ramp we could not get enough of them. I did not design this board, but I became one of the two people at the company who knew it best.</p></div></section><section><h2>Repairs</h2><div><ul><li>Replaced a 64-pin microcontroller and reflashed the firmware.</li><li>Rebuilt connectors that had torn their pads off, wiring straight to the surviving traces. One of those boards later came back from a customer still working.</li><li>Traced faults to the component, usually fixing them with the first part replaced.</li></ul></div></section><section><h2>Fan control fault</h2><div><p>A substitute fan stopped responding to speed commands. Its control input drew more current than the microcontroller pin could supply. I drove the line from a spare 5 V output instead, which restored control and protected the microcontroller before units shipped.</p></div></section><section><h2>Sharing it</h2><div><p>I walked coworkers through the board so repairs did not depend on me.</p></div></section><div class="gallery"><div class="pic ph " role="img" aria-label="Photo placeholder 3.5b: Tray of boards waiting for test"><b>pic 3.5b</b><span>Tray of boards waiting for test</span></div><div class="pic ph " role="img" aria-label="Photo placeholder 3.5c: Replacement microcontroller or trace repair under magnification"><b>pic 3.5c</b><span>Replacement microcontroller or trace repair under magnification</span></div></div></div></div>
 </article>
 <div class="next"><div class="wrap"><a href="../index.html#field">Back to Field AI</a></div></div>
 </main>
@@ -28,6 +28,6 @@
 <div><h2>Gabriel Schoene</h2><p><a href="mailto:gabemschoene@gmail.com">gabemschoene@gmail.com</a></p><p>B.S. Electrical Engineering, circuit design specialization<br>University of California, Irvine, 2026</p></div>
 <dl><dt>Design</dt><dd>KiCad, Altium Designer, SolidWorks, Fusion 360</dd><dt>Hardware</dt><dd>Fine-pitch soldering and rework, oscilloscope, logic analyzer, crimping and harnessing, 3D printing</dd><dt>Languages</dt><dd>English and Portuguese (fluent), German and Spanish (conversational)</dd></dl>
 </div></footer>
-<script src="../site.js" defer></script>
+<script src="../site.js?v=3e8cfbfa" defer></script>
 </body>
 </html>

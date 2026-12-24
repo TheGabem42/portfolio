@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Competition debriefs | Gabriel Schoene</title>
+<meta name="description" content="What went wrong at each competition and what fixed it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2314202b'/%3E%3Ctext x='16' y='21.5' font-family='Arial' font-weight='700' font-size='15' fill='white' text-anchor='middle'%3EGS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&amp;family=Poppins:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../style.css?v=1fb892bf">
+</head>
+<body class="project fsae">
+<a class="skip" href="#main">Skip to content</a>
+<div class="top"><div class="wrap"><a class="brand" href="../index.html">Gabriel Schoene</a><nav aria-label="Chapters"><a class="fsae" href="../index.html#fsae">Formula SAE</a><a class="field" href="../index.html#field">Field AI</a><a class="virtus" href="../index.html#virtus">Virtus</a><a class="pev" href="../index.html#pev">PEV</a></nav><a class="btn" href="mailto:gabemschoene@gmail.com">Contact</a></div></div>
+<main id="main">
+<article>
+<div class="band"><div class="wrap"><div><a class="back" href="../index.html#fsae">Back to Anteater Electric Racing</a><h1>Competition debriefs</h1><p class="intro">What went wrong at each competition and what fixed it.</p></div>
+<img class="pic " src="../photos/2.3a.jpg" alt="The team working on the car at night during competition week" loading="lazy"></div></div>
+<div class="wrap"><dl class="facts"><div class="jump"><dt>SoCal Shootout 2024</dt><dd><a href="#socal">2nd place</a></dd></div><div class="jump"><dt>FSAE Michigan 2026</dt><dd><a href="#michigan">Battery and mechanical passed</a></dd></div></dl>
+<div class="story"><div id="socal"><h2>SoCal Shootout 2024</h2><figure class="slide"><a href="../photos/2.3d.jpg"><img class="pic " src="../photos/2.3d.jpg" alt="Team debrief slide after the 2024 SoCal Shootout, listing the problems on track and their fixes" loading="lazy"></a><figcaption>Team debrief slide after the 2024 SoCal Shootout, listing the problems on track and their fixes. Select it to see it full size.</figcaption></figure><div class="results"><h3>Competition results</h3><p>Passed technical inspection and finished second, the program's first podium.</p></div><figure class="team"><img class="pic " src="../photos/2.4j.jpg" alt="The team with Evo at the SoCal Shootout" loading="lazy"><figcaption>The team with Evo at the SoCal Shootout</figcaption></figure></div><section id="michigan"><h2>FSAE Michigan 2026</h2><div><div class="par"><h3>Contactors would not close</h3><dl><div><dt>Problem</dt><dd>Both contactors would not close.</dd></div><div><dt>Action</dt><dd>Used the low-voltage sense I had added to the high-voltage board to diagnose a contactor brownout, then raised the low-voltage bus from 12 V to 14 V to compensate.</dd></div><div><dt>Result</dt><dd>The car started the morning of competition for the first time.</dd></div></dl></div><div class="par"><h3>Battery leakage</h3><dl><div><dt>Problem</dt><dd>Failed battery inspection on a new limit for leakage between the contactor poles.</dd></div><div><dt>Action</dt><dd>Reworked the voltage dividers on the high-voltage board to use more than 50 MΩ total resistance. The very low input bias current op-amp I had specified kept the readings accurate.</dd></div><div><dt>Result</dt><dd>Passed battery re-inspection the next day.</dd></div></dl><figure class="shot-of"><a href="../photos/2.3c.jpg"><img class="pic " src="../photos/2.3c.jpg" alt="Reworked voltage dividers on the high-voltage board, circled" loading="lazy"></a><figcaption>Reworked voltage dividers on the high-voltage board, circled</figcaption></figure></div><div class="results"><h3>Competition results</h3><p>Two inspection stickers in the program's first EV entry. A technical inspector called ours the “best Orion-based battery.”</p></div><figure class="team"><a href="../photos/2.3e.jpg"><img class="pic " src="../photos/2.3e.jpg" alt="The team with the car at FSAE Michigan" loading="lazy"></a><figcaption>The team with the car at FSAE Michigan</figcaption></figure></div></section></div></div>
+</article>
+<div class="next"><div class="wrap"><a href="../index.html#fsae">Back to Anteater Electric Racing</a><a href="custom-bms.html">Next: Custom battery management system</a></div></div>
+</main>
+<footer class="foot"><div class="wrap">
+<div><h2>Gabriel Schoene</h2><p><a href="mailto:gabemschoene@gmail.com">gabemschoene@gmail.com</a></p><p>B.S. Electrical Engineering, circuit design specialization<br>University of California, Irvine, 2026</p></div>
+<dl><dt>Design</dt><dd>KiCad, Altium Designer, SolidWorks, Fusion 360</dd><dt>Hardware</dt><dd>Fine-pitch soldering and rework, oscilloscope, logic analyzer, crimping and harnessing, 3D printing</dd><dt>Languages</dt><dd>English and Portuguese (fluent), German and Spanish (conversational)</dd></dl>
+</div></footer>
+<script src="../site.js?v=3e8cfbfa" defer></script>
+</body>
+</html>

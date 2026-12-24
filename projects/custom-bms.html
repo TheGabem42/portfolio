@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&amp;family=Poppins:wght@400;600&amp;display=swap">
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../style.css?v=1fb892bf">
 </head>
 <body class="project fsae">
 <a class="skip" href="#main">Skip to content</a>
@@ -19,15 +19,15 @@
 <article>
 <div class="band"><div class="wrap"><div><a class="back" href="../index.html#fsae">Back to Anteater Electric Racing</a><h1>Custom battery management system</h1><p class="intro">A distributed battery management system, designed by a team of four to replace the car's off-the-shelf unit.</p></div>
 <img class="pic " src="../photos/2.5a.jpg" alt="The senior design team with its poster and hardware on the table" loading="lazy"></div></div>
-<div class="wrap"><dl class="facts"><div><dt>Team</dt><dd>4</dd></div><div><dt>Battery</dt><dd>420 V, 5 modules</dd></div><div><dt>Layers</dt><dd>4</dd></div></dl>
-<div class="story"><section><h2>Why</h2><div><p>The car's off-the-shelf Orion BMS 2 took up about 20% of the high-voltage battery's volume, needed more than 400 hand crimps and meant routing over 200 high-voltage wires.</p></div></section><section><h2>What I did</h2><div><ul><li>Designed the schematic and 4-layer layout of a prototype monitoring board.</li><li>Hand-soldered the prototype.</li></ul></div></section><section><h2>The system</h2><div><p>One board per battery module, each with two TI BQ79656 monitoring ICs that measure cell voltages and temperatures and balance the cells. The boards daisy-chain to a controller through isolating transformers, and the controller talks to the car over CAN.</p></div></section><section><h2>Team results</h2><div><p>The system detected over-voltage, under-voltage, open-wire and temperature faults, balanced cells through discharge resistors and connected to the vehicle's CAN bus. The design would cut battery volume by 20% and the crimps to 20.</p></div></section><div class="gallery"><img class="pic " src="../photos/2.5b.jpg" alt="Assembled monitoring board on the bench, two ICs side by side" loading="lazy"><img class="pic " src="../photos/2.5c.jpg" alt="Board on the bench during testing, with a multimeter and test leads" loading="lazy"></div></div></div>
+<div class="wrap">
+<div class="story"><section><h2>Why</h2><div><p>The car's off-the-shelf Orion BMS 2 took up ~20% of the high-voltage battery's volume, needed more than 400 hand crimps and meant routing over 200 high-voltage wires.</p></div></section><section><h2>What I did</h2><div><ul><li>Did the 4-layer layout of the BMS board and hand-soldered it.</li><li>Soldered six TI BQ79656-Q1 monitoring ICs by hand, each a 64-pin HTQFP (10 × 10 mm, 0.5 mm pitch).</li></ul></div></section><section><h2>Results</h2><div><ul><li>Got the chip to wake.</li><li>Verified that signals crossed the isolation.</li><li>The chip did not respond. Possible causes: a missing protection resistor or a poor ground tie.</li></ul></div></section><section><h2>What I learned</h2><div><ul><li>Practiced PCB design in Altium.</li><li>Learned to use rooms to repeat chunks of a circuit.</li></ul></div></section><div><h2>Our poster</h2><figure class="slide"><a href="../photos/2.5d.jpg"><img class="pic " src="../photos/2.5d.jpg" alt="The poster we presented for senior design" loading="lazy"></a><figcaption>The poster we presented for senior design. Select it to see it full size.</figcaption></figure></div><div class="gallery"><img class="pic " src="../photos/2.5b.jpg" alt="Assembled monitoring board on the bench, two ICs side by side" loading="lazy"><img class="pic " src="../photos/2.5c.jpg" alt="Board on the bench during testing, with a multimeter and test leads" loading="lazy"></div></div></div>
 </article>
-<div class="next"><div class="wrap"><a href="../index.html#fsae">Back to Anteater Electric Racing</a></div></div>
+<div class="next"><div class="wrap"><a href="../index.html#fsae">Back to Anteater Electric Racing</a><a href="esf.html">Next: Electrical Systems Forms</a></div></div>
 </main>
 <footer class="foot"><div class="wrap">
 <div><h2>Gabriel Schoene</h2><p><a href="mailto:gabemschoene@gmail.com">gabemschoene@gmail.com</a></p><p>B.S. Electrical Engineering, circuit design specialization<br>University of California, Irvine, 2026</p></div>
 <dl><dt>Design</dt><dd>KiCad, Altium Designer, SolidWorks, Fusion 360</dd><dt>Hardware</dt><dd>Fine-pitch soldering and rework, oscilloscope, logic analyzer, crimping and harnessing, 3D printing</dd><dt>Languages</dt><dd>English and Portuguese (fluent), German and Spanish (conversational)</dd></dl>
 </div></footer>
-<script src="../site.js" defer></script>
+<script src="../site.js?v=3e8cfbfa" defer></script>
 </body>
 </html>

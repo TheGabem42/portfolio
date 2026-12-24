@@ -20,3 +20,11 @@ document.querySelectorAll("[data-n]").forEach((el) => {
   el.addEventListener("mouseenter", () => set(true));
   el.addEventListener("mouseleave", () => set(false));
 });
+
+// Escape goes to the root: the top of the home page, from anywhere on the site.
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || e.defaultPrevented) return;
+  if (document.querySelector(".back")) { location.href = document.querySelector(".brand").href; return; }
+  history.replaceState(null, "", location.pathname);
+  scrollTo({ top: 0, behavior: "instant" });
+});
