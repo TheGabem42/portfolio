@@ -303,17 +303,42 @@ PROJECTS = [
          lede="Three safety circuits (BSPD, latch and TSSI) and the car's power distribution on one board, consolidated in a single week over winter break.",
          header_class="natural board",  # a cut-out render, shown whole with nothing behind it
          facts=[("Board area", "67% smaller"), ("Components", "170"), ("Layers", "4"), ("Design time", "1 week")],
-         pics=["Assembled safety board, three-quarter view", "The assembled board on the bench", "3D render of the bare board, with its labeled fuses and connectors"],
+         pics=["Assembled safety board, three-quarter view"],
          sections=[
              ("Why", "<p>A late chassis change to pass the FSAE template check left far less room for the low-voltage electronics. Brake plausibility (BSPD), fault latching, status lights (TSSI) and power distribution each had their own board, and they no longer fit.</p>"),
-             ("@sb_timeline", None),
-             ("@sb_swap", None),
-             ("@sb_wires", None),
-             ("What I did", ["Completed the layout of 3 existing circuits and the DC-DC converter as a single dense 4-layer board.",
-                             "Keyed the shutdown connectors so a wiring mistake cannot bypass the safety loop.",
-                             "Added hardware low-pass filters to reduce sensor noise."]),
-             ("Result", "<p>The board area fell from ~43,900 to 14,500 mm², and each bulkhead now has a single connector with no splices inside the enclosure. Inspectors at Michigan checked that the shutdown circuit could not be bypassed.</p>"),
-             ("@sb_ccm", None),
+             ("My scope", "<ul><li>The first latch design, which I then handed off.</li>"
+                          "<li>The layout that puts the safety circuits and the DC-DC converter on one board.</li>"
+                          "<li>Its connectors and how they meet the harness.</li>"
+                          "<li>The CCM helper: sensor connectors, filtering, a local ground and an amp module.</li></ul>"
+                          "<p>Teammates designed the BSPD and TSSI circuits and the latch that is on the board now.</p>"),
+             ("# Before and after", [
+                 ("@sb_swap", None),
+                 ("@sb_wires", None),
+                 ("What I did", ["Completed the layout of 3 existing circuits and the DC-DC converter as a single dense 4-layer board.",
+                                 "Designed around bulkheads and connector destinations, not connector functions.",
+                                 "Keyed the shutdown connectors so a wiring mistake cannot bypass the safety loop.",
+                                 "Added hardware low-pass filters to reduce sensor noise."]),
+                 ("Result", ["Fits in the car after the chassis change.",
+                             "Board area down 67%, from ~43,900 to 14,500 mm².",
+                             "A single connector for each bulkhead.",
+                             "No splices inside the enclosure.",
+                             "Inspectors at Michigan checked that the shutdown circuit could not be bypassed."]),
+             ]),
+             ("# CCM helper", [
+                 ("Why here?", "<p>A planned revision of the CCM, the car's main computer board, was cut, so the safety board took on its improvements.</p>"),
+                 ("What we added", ["The sensor connectors.",
+                                    "Extra hardware filtering: capacitors and series resistors on both pedal position sensors, both brake pressure sensors, four wheel and shock sensors and the speaker signal.",
+                                    "An amp module, since the previous amp design didn't work."]),
+                 ("The problem", "<p>The CCM takes its power from the safety board. When a pump or another output switched on, its current dropped voltage along the return wire, which shifted the CCM's ground against the board's and put an error on signals passing between them.</p>"),
+                 ("The fix", "<p>A separate local ground on the safety board for the sensors and their filters: a quiet return to the CCM that carries no load current.</p>"),
+                 ("@sb_ccm", None),
+             ]),
+             ("# The finished board", [("@sb_board", None)]),
+             ("# My first latch design", [
+                 ("What I did", "<p>I designed the first latch using SR latches, tested it on a breadboard and then built a soldered version.</p>"),
+                 ("What came next", "<p>I passed the project to another member, who eventually redesigned it using relays. That is the latch on the board today.</p>"),
+                 ("@sb_latch", None),
+             ]),
          ]),
     dict(slug="high-voltage-board", chapter="fsae", code="2.2", title="High-voltage board",
          lede="I refreshed a teammate's precharge board into the one board inside the battery: precharge, ready-to-move, high-voltage fusing and CAN.",
@@ -606,13 +631,6 @@ TOOLS = [
 ]
 
 # ------------------------------------------------------------- safety board page
-SB_LANES = ["BSPD", "Latch", "TSSI"]
-SB_STAGES = [("Schematic", ""), ("Bench", "test"), ("Vehicle", "bench test"), ("Redesign", ""),
-             ("Schematic", "capture"), ("Layout", ""), ("Tested", "on car")]
-SB_MINE = 2       # the first two latch stages were mine
-SB_REDESIGN = 3   # only the latch went through this stage
-SB_ENDS = [("Didn't fit", "chassis change"), ("One board", "1 week, winter break")]
-
 SB_SHOTS = [  # code, label, crop width in the source photo (keeps relative size), description
     ("2.1d", "Before: separate boards and a DC-DC brick", 730, "The old enclosure with each piece outlined: BSPD, DC-DC converter, latch, TSSI and power distribution"),
     ("2.1e", "After: one board", 410, "The new safety board with the same pieces outlined in the same colors, plus the CCM helper and speaker amp"),
@@ -624,9 +642,10 @@ SB_WIRES = [  # code, label, width over height (so both photos come out the same
     ("2.1g", "After: this year's car", 2.0, "This year's enclosure with the safety board and its harness"),
 ]
 
-SB_CCM = [
-    "A planned CCM revision was cut, so the safety board took on its improvements: the sensor connectors, extra filtering and the speaker amp.",
-    "<b>Extra hardware filtering.</b> Added capacitors and series resistors on both pedal position sensors, both brake pressure sensors, four wheel and shock sensors and the speaker signal.",
-    "<b>The problem.</b> The CCM takes its power from the safety board. When a pump or another output switched on, its current dropped voltage along the return wire, which shifted the CCM's ground against the board's and put an error on signals passing between them.",
-    "<b>The fix.</b> A separate local ground on the safety board for the sensors and their filters: a quiet return to the CCM that carries no load current.",
+SB_BOARD = [  # code, label, description
+    ("2.1b", "Front", "The assembled board on the bench"),
+    ("2.1h", "Back", "The underside of the assembled board"),
+    ("2.1c", "Bare board (3D render)", "3D render of the bare board, with its labeled fuses and connectors"),
 ]
+
+SB_LATCH_NOTE = "My slide on the first prototype: the IMD fault latch on a breadboard, the soldered version and the wiring diagram."

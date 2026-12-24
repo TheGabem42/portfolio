@@ -39,6 +39,16 @@ def body_html(part):
     return part if isinstance(part, str) else "<ul>" + "".join(f"<li>{x}</li>" for x in part) + "</ul>"
 
 
+def section(head, body, where, level=2):
+    """A heading beside its answer. "# Title" is a full-width heading with its own sections under it."""
+    if head in BLOCKS:
+        return BLOCKS[head](where)
+    if head.startswith("# "):
+        inner = "".join(section(h, b, where, level + 1) for h, b in body)
+        return f'<div class="part"><h{level}>{head[2:]}</h{level}>{inner}</div>'
+    return f"<section><h{level}>{head}</h{level}><div>{body_html(body)}</div></section>"
+
+
 def page(path, title, desc, main, cls=""):
     up = "../" * path.count("/")
     nav = "".join(f'<a class="{k}" href="{up}index.html#{k}">{c["nav"]}</a>' for k, c in C.CHAPTERS.items())
@@ -247,43 +257,11 @@ def hvb_mods(where):
     return f'<section class="mods"><h2>The rework at Michigan</h2><div><p>{m["text"]}</p><figure>{img}</figure></div></section>'
 
 
-def sb_timeline(where):
-    """One line per circuit, left to right. Stage names appear once, along the top."""
-    xs = [104 + 92 * i for i in range(len(C.SB_STAGES))]
-    end, mid = xs[-1], 98
-    hand = (xs[C.SB_MINE - 1] + xs[C.SB_MINE]) / 2  # where the latch changed hands
-    text = lambda x, y, t, cls="", anchor="middle": f'<text class="{cls}" x="{x:.0f}" y="{y}" text-anchor="{anchor}">{t}</text>'
-    svg = "".join(text(x, 16, a) + text(x, 31, b) for x, (a, b) in zip(xs, C.SB_STAGES))
-    for i, name in enumerate(C.SB_LANES):
-        y, latch = 66 + 32 * i, i == 1
-        bend = "" if latch else f" C{end + 36} {y} {end + 20} {mid} {end + 56} {mid}"
-        svg += text(0, y + 4, name, "strong", "start")
-        svg += f'<path class="team" d="M58 {y} H{end}{bend or f" H{end + 56}"}"/>'
-        if latch:
-            svg += f'<path class="me" d="M58 {y} H{hand:.0f}"/>' + text(hand, y - 10, "handed off", "q")
-        for k, x in enumerate(xs):
-            if k != C.SB_REDESIGN or latch:
-                cls = "me" if latch and k < C.SB_MINE else "team"
-                svg += f'<circle class="{cls}" cx="{x}" cy="{y}" r="6"/>'
-    (a, a2), (b, b2) = C.SB_ENDS
-    wall, board = end + 56, end + 186
-    svg += (f'<rect class="wall" x="{wall}" y="74" width="108" height="48" rx="6"/>'
-            + text(wall + 54, 95, a, "strong") + text(wall + 54, 112, a2, "q")
-            + f'<path class="next" d="M{wall + 108} {mid} H{board}"/>'
-            + f'<rect class="done" x="{board}" y="74" width="136" height="48" rx="6"/>'
-            + text(board + 68, 95, b, "strong") + text(board + 68, 112, b2, "q"))
-    alt = ("BSPD, latch and TSSI each went from schematic to testing on the car. I did the latch schematic and bench test, "
-           "then handed it off, and it was redesigned. The boards did not fit, so they became one board in a week.")
-    return (f'<div class="sbline"><h2>From three circuits to one board</h2>'
-            '<p class="legend"><span class="me"></span>Me <span class="team"></span>Other team members</p>'
-            f'<figure class="draw"><svg viewBox="0 0 {board + 138} 140" role="img" aria-label="{alt}">{svg}</svg></figure></div>')
-
-
 def sb_swap(where):
     figs = "".join(f'<figure><figcaption>{label}</figcaption><a href="../photos/{code}.jpg">{pic(code, d, where, "../", "natural")}</a></figure>'
                    for code, label, _, d in C.SB_SHOTS)
     cols = " ".join(f"{wide}fr" for _, _, wide, _ in C.SB_SHOTS)
-    return (f'<div class="boardswap sbswap"><h2>Before and after</h2><div class="pair" style="--cols: {cols}">{figs}</div>'
+    return (f'<div class="boardswap sbswap"><div class="pair" style="--cols: {cols}">{figs}</div>'
             '<p class="note">The same color marks the same job on both sides.</p></div>')
 
 
@@ -296,7 +274,7 @@ def sb_wires(where):
 
 
 def sb_ccm(where):
-    """The CCM helper: what it added, and why its ground is separate."""
+    """Why the CCM helper has its own ground."""
     wire = lambda d, cls="": f'<path class="w {cls}" d="{d}"/>'
     box = lambda x, w, name: f'<rect x="{x}" y="14" width="{w}" height="232" rx="6"/><text class="strong" x="{x + w / 2}" y="34" text-anchor="middle">{name}</text>'
     svg = (box(4, 92, "Sensors") + box(196, 250, "Safety board") + box(590, 106, "CCM")
@@ -308,13 +286,23 @@ def sb_ccm(where):
            + '<text x="322" y="90" text-anchor="middle">sensor signal + filter</text>'
            + '<text class="q" x="322" y="186" text-anchor="middle">local ground: signal current only</text>'
            + '<text class="l" x="518" y="238" text-anchor="middle">power return: pump current</text>')
-    items = "".join(f"<li>{x}</li>" for x in C.SB_CCM)
-    return (f'<section class="ccm"><h2>CCM helper</h2><div><ul>{items}</ul><figure class="draw">'
+    return ('<figure class="draw ccm">'
             f'<svg viewBox="0 0 700 250" role="img" aria-label="Sensor signals use a local ground to the CCM, separate from the return that carries pump current">{svg}</svg>'
-            '<figcaption>One sensor line shown. The two returns only meet at the CCM.</figcaption></figure></div></section>')
+            '<figcaption>One sensor line shown. The two returns only meet at the CCM.</figcaption></figure>')
 
 
-BLOCKS = {"@bms_poster": bms_poster, "@sb_timeline": sb_timeline, "@sb_swap": sb_swap, "@sb_wires": sb_wires, "@sb_ccm": sb_ccm, "@hvb_fixes": hvb_fixes, "@hvb_boards": hvb_boards, "@hvb_mods": hvb_mods, "@table": evo_table, "@slide": debrief_slide, "@michigan": michigan,
+def sb_board(where):
+    figs = "".join(f'<figure><figcaption>{label}</figcaption><a href="../photos/{code}.{"webp" if code == "2.1c" else "jpg"}">{pic(code, d, where, "../", "natural")}</a></figure>'
+                   for code, label, d in C.SB_BOARD)
+    return f'<div class="gallery sbboard">{figs}</div>'
+
+
+def sb_latch(where):
+    img = pic("2.1i", "Slide showing the breadboard latch, the soldered prototype and its wiring diagram", where, "../", "natural")
+    return f'<figure class="slide"><a href="../photos/2.1i.jpg">{img}</a><figcaption>{C.SB_LATCH_NOTE}</figcaption></figure>'
+
+
+BLOCKS = {"@bms_poster": bms_poster, "@sb_swap": sb_swap, "@sb_wires": sb_wires, "@sb_ccm": sb_ccm, "@sb_board": sb_board, "@sb_latch": sb_latch, "@hvb_fixes": hvb_fixes, "@hvb_boards": hvb_boards, "@hvb_mods": hvb_mods, "@table": evo_table, "@slide": debrief_slide, "@michigan": michigan,
           "@forms": esf_forms, "@schematics": esf_schematics}
 
 
@@ -358,7 +346,7 @@ def project_pages():
             facts = "" if p.get("table") else "".join(
                 f'<div class="jump"><dt>{a}</dt><dd><a href="#{jump[a]}">{b}</a></dd></div>' if a in jump
                 else f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in p["facts"])
-            secs = [BLOCKS[h](path) if h in BLOCKS else f"<section><h2>{h}</h2><div>{body_html(b)}</div></section>" for h, b in p["sections"]]
+            secs = [section(h, b, path) for h, b in p["sections"]]
             if p.get("figure"):
                 secs.insert(1, FIGURES[p["figure"]]())  # after "Why"
             rest = "".join(pic(f'{p["code"]}{"abcdefgh"[k]}', d, path, "../") for k, d in enumerate(p["pics"]) if k)
