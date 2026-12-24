@@ -24,13 +24,35 @@ mm = lambda x: str(int(x + .5))  # 20.5 shows as 21
 UNITS = re.compile(r"(?<=\d) (?=(?:V|Vpp|A|Ah|W|kW|kWh|Nm|kg|mm|m|s|kHz|MB|years?|weeks?|days?)(?![A-Za-z]))")
 
 
+def shape(path):
+    """Width over height of a png, jpg or webp, so the page can hold its place while it loads."""
+    b = path.read_bytes()
+    if b[:8] == b"\x89PNG\r\n\x1a\n":
+        w, h = struct.unpack(">II", b[16:24])
+    elif b[12:16] == b"VP8X":
+        w, h = (int.from_bytes(b[i:i + 3], "little") + 1 for i in (24, 27))
+    elif b[12:16] == b"VP8 ":
+        w, h = (x & 0x3FFF for x in struct.unpack("<HH", b[26:30]))
+    elif b[12:16] == b"VP8L":
+        n = int.from_bytes(b[21:25], "little")
+        w, h = (n & 0x3FFF) + 1, (n >> 14 & 0x3FFF) + 1
+    else:
+        i = 2
+        while b[i + 1] not in (0xC0, 0xC1, 0xC2):  # walk the JPEG segments to the frame header
+            i += 2 + int.from_bytes(b[i + 2:i + 4], "big")
+        h, w = struct.unpack(">HH", b[i + 5:i + 9])
+    return w / h
+
+
 def pic(code, desc, where, up="", cls=""):
     """A photo if photos/<code> exists, otherwise a labeled placeholder."""
     if shots.setdefault(code, (desc, where))[0] != desc:
         raise SystemExit(f"photo code {code} is used for two different photos")
     for ext in ("jpg", "jpeg", "png", "webp"):
         if (ROOT / "photos" / f"{code}.{ext}").exists():
-            return f'<img class="pic {cls}" src="{up}photos/{code}.{ext}" alt="{escape(desc)}"{"" if code.startswith("1") and len(code) == 2 else ' loading="lazy"'}>'
+            held = f' style="--ar: {shape(ROOT / "photos" / f"{code}.{ext}"):.4f}"' if "natural" in cls else ""
+            cut = " cut" if code.startswith("4.") and ext == "webp" and "cut" not in cls else ""  # Virtus renders are transparent
+            return f'<img class="pic {cls}{cut}"{held} src="{up}photos/{code}.{ext}" alt="{escape(desc)}"{"" if code.startswith("1") and len(code) == 2 else ' loading="lazy"'}>'
     return (f'<div class="pic ph {cls}" role="img" aria-label="Photo placeholder {code}: {escape(desc)}">'
             f"<b>pic {code}</b><span>{escape(desc)}</span></div>")
 
@@ -41,6 +63,10 @@ def body_html(part):
 
 def section(head, body, where, level=2):
     """A heading beside its answer. "# Title" is a full-width heading with its own sections under it."""
+    if head == "@step":
+        return step(body, where)
+    if head == "@timeline":
+        return timeline(body)
     if head in BLOCKS:
         return BLOCKS[head](where)
     if head.startswith("# "):
@@ -88,25 +114,55 @@ def page(path, title, desc, main, cls=""):
 
 
 # ------------------------------------------------------------------ drawings
-def scale_boards():
-    """Every Virtus board outline at one scale, in mm."""
-    b = {x["n"]: x for x in C.BOARDS}
-    place = [  # board number, which size, x, y
-        (3, 2, 0, 0), (3, 1, 296.6, 0), (6, 0, 522.9, 0), (4, 0, 604.2, 0),
-        (3, 0, 0, 106.8), (9, 0, 164, 106.8), (8, 0, 235, 106.8), (7, 0, 283, 106.8), (1, 0, 423.6, 106.8), (2, 0, 517.7, 106.8), (13, 0, 589.9, 106.8),
-        (10, 0, 283, 175), (11, 0, 330, 175), (12, 0, 374, 175), (14, 0, 423.6, 175), (5, 0, 451, 175),
-    ]
-    out = ""
-    for n, i, x, y in place:
-        w, h = b[n]["size"][i]
-        fs = min(11, h * .95)
-        name = b[n]["title"] + (f", {(4, 6, 8)[i]} outputs" if n == 3 else "")
-        out += (f'<a href="projects/{b[n]["slug"]}.html" data-n="{n}" class="l{b[n]["layers"]}" aria-label="{escape(name)}"><title>{escape(name)}</title>'
-                f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1.2"/>'
-                f'<text x="{x + w / 2:.1f}" y="{y + h / 2:.1f}" style="font-size:{fs:.1f}px">{n}</text></a>')
-    return (f'<figure class="scale-fig"><div class="scale"><svg viewBox="-1 -1 642.2 205.6" role="group" aria-label="Outlines of all 16 board layouts at the same scale">{out}</svg></div>'
-            '<figcaption>All 16 layouts at the same scale. The longest is 287 mm, the shortest 21 mm. '
-            '<span class="key"></span>2 layers <span class="key k4"></span>4 layers. Select a board to open its page.</figcaption></figure>')
+def board_gestalt():
+    """All the boards in one picture, lumped by where they are used. Each one opens its page."""
+    by_n = {x["n"]: x for x in C.BOARDS}
+    panels = ""
+    for i, (title, note, tiles_) in enumerate(C.BOARD_GROUPS):
+        cards = ""
+        pages_ = set()
+        for n, name, label, line in tiles_:
+            x = by_n[n]
+            slug, spot = C.BOARD_HOME.get(n, (x.get("slug"), ""))
+            pages_.add(slug)
+            cards += (f'<li><a href="projects/{slug}.html{"#" + spot if spot else ""}"><i><img src="{stamp(f"photos/boards/{name}.webp")}" width="520" height="390" loading="lazy" alt=""></i>'
+                      f'<b>{label}</b><span>{line or x["purpose"]}</span></a></li>')
+        panels += (f'<div class="lump{" main" if i == 0 else ""}{" one" if len(pages_) == 1 else ""}" role="group" aria-labelledby="lump{i}"><h4 id="lump{i}">{title}</h4>'
+                   f'<p>{note}</p><ul>{cards}</ul></div>')
+    return f'<div class="lumps">{panels}</div>'
+
+
+def step(s, where):
+    """One stage of a project: what it was, its render, and pictures of it."""
+    def figure(shot, cls, caption=True):
+        code, d = shot
+        img = pic(code, d, where, "../", cls)
+        if caption:
+            return f'<figure>{full_size(img, code)}<figcaption>{d}</figcaption></figure>'
+        return f"<figure>{img}</figure>"
+
+    renders, photos = s.get("renders", []), s.get("photos", [])
+    spec = ""
+    if "n" in s:
+        x = next(x for x in C.BOARDS if x["n"] == s["n"])
+        spec = f'<p class="spec">{mm(x["size"][0][0])} × {mm(x["size"][0][1])} mm · {x["layers"]} layers · {x["parts"]} components</p>'
+    when = f'<p class="when">{s["when"]}</p>' if "when" in s else ""
+    say = f'<div class="say">{when}<h2>{s["title"]}</h2>{body_html(s["text"])}{spec}</div>'
+    art, kind = "", "plain"
+    if renders:
+        kind = "row" if len(renders) > 2 else "split"
+        art = '<div class="art">' + "".join(figure(r, "natural cut", len(renders) > 1) for r in renders) + "</div>"
+    shots_ = "".join(figure(p, "natural") for p in photos)
+    if shots_:
+        h = f' style="--h: {s["h"]}px"' if "h" in s else ""
+        shots_ = f'<div class="shots"{h}>{shots_}</div>'
+        if s.get("side"):
+            kind = "split"
+    return f'<div class="step {kind}" id="{s["id"]}">{say}{art}{shots_}</div>'
+
+
+def timeline(stops):
+    return '<ol class="timeline">' + "".join(f'<li><span>{when}</span><a href="#{to}">{name}</a></li>' for when, name, to in stops) + "</ol>"
 
 
 def burnin_figure():
@@ -325,20 +381,49 @@ def sb_latch(where):
     return f'<figure class="slide"><a href="../photos/2.1i.jpg">{img}</a><figcaption>{C.SB_LATCH_NOTE}</figcaption></figure>'
 
 
-BLOCKS = {"@bms_poster": bms_poster, "@sb_swap": sb_swap, "@sb_wires": sb_wires, "@sb_ccm": sb_ccm, "@sb_board": sb_board, "@sb_latch": sb_latch, "@hvb_after": hvb_after, "@hvb_fixes": hvb_fixes, "@hvb_boards": hvb_boards, "@hvb_mods": hvb_mods, "@table": evo_table, "@slide": debrief_slide, "@michigan": michigan,
+def labeled_render(code, desc, notes, where, heading=""):
+    """A render with labels drawn on it. On a small screen the labels repeat as a list underneath."""
+    img = full_size(pic(code, desc, where, "../", "natural cut"), code)
+    items = "".join(f"<li>{text.replace(chr(10), ' ')}</li>" for text, *_ in notes)
+    top = f"<figcaption>{heading}</figcaption>" if heading else ""
+    return f"<figure>{top}{img}<ul>{items}</ul></figure>"
+
+
+def shore_who(where):
+    others = "".join(f"<h3>{who}</h3>{body_html(what)}" for who, what in C.SHORE_OTHERS)
+    return (f'<div class="who"><h2>Who did what</h2><div><div class="mine"><h3>My work</h3>{body_html(C.SHORE_MINE)}</div>'
+            f"<div>{others}</div></div></div>")
+
+
+def shore_board(where):
+    figs = "".join(labeled_render(code, d, notes, where, side) for code, _, side, d, notes, _ in C.SHORE_BOARD)
+    return f'<div class="renders"><h2>The board</h2>{figs}</div>'
+
+
+def shore_box(where):
+    code, _, d, notes, _ = C.SHORE_EXPLODED
+    return (f'<div class="renders boxed">{labeled_render(code, d, notes, where)}'
+            f'<div><h2>Printing the box</h2><p>{C.SHORE_PRINTING}</p>{body_html(C.SHORE_BOX_POINTS)}'
+            f'<p class="note">{C.SHORE_RENDER_NOTE}</p></div></div>')
+
+
+BLOCKS = {"@shore_who": shore_who, "@shore_board": shore_board,"@shore_box": shore_box, "@bms_poster": bms_poster,"@sb_swap": sb_swap, "@sb_wires": sb_wires, "@sb_ccm": sb_ccm, "@sb_board": sb_board, "@sb_latch": sb_latch, "@hvb_after": hvb_after, "@hvb_fixes": hvb_fixes, "@hvb_boards": hvb_boards, "@hvb_mods": hvb_mods, "@table": evo_table, "@slide": debrief_slide, "@michigan": michigan,
           "@forms": esf_forms, "@schematics": esf_schematics}
 
 
 # ------------------------------------------------------------- project pages
 def boards_as_projects():
     out = []
-    for b in C.BOARDS:
+    by_n = {x["n"]: x for x in C.BOARDS}
+    for b in (by_n[n] for n in dict.fromkeys(t[0] for *_, tiles_ in C.BOARD_GROUPS for t in tiles_)):  # "Next" walks the panels
+        if b["n"] in C.BOARD_HOME:  # shown on a project page instead
+            continue
         sizes = b["size"]
         dims = f"{mm(sizes[0][0])} × {mm(sizes[0][1])} mm" if len(sizes) == 1 else " / ".join(mm(w) for w, _ in sizes) + f" × {mm(sizes[0][1])} mm"
         sections = [("Design", b["bullets"])] + ([b["extra"]] if b["extra"] else [])
         out.append(dict(slug=b["slug"], chapter="virtus", code=f'4.{b["n"]}', title=b["title"], lede=b["lede"],
                         facts=b["facts"] + [("Size", dims), ("Layers", str(b["layers"])), ("Components", b["parts"])],
-                        pics=b["pics"], sections=sections))
+                        pics=b["pics"], sections=sections, header_class="natural cut", captions=True))
     return out
 
 
@@ -356,7 +441,8 @@ def order(chapter):
 
 
 def first_pic(p, up="", cls=""):
-    return pic(p["code"] + "a", p["pics"][0], f'projects/{p["slug"]}.html', up, cls)
+    code, desc = p.get("cover") or (p["code"] + "a", p["pics"][0])
+    return pic(code, desc, f'projects/{p["slug"]}.html', up, cls)
 
 
 def project_pages():
@@ -372,7 +458,11 @@ def project_pages():
             secs = [section(h, b, path) for h, b in p["sections"]]
             if p.get("figure"):
                 secs.insert(1, FIGURES[p["figure"]]())  # after "Why"
-            rest = "".join(pic(f'{p["code"]}{"abcdefgh"[k]}', d, path, "../") for k, d in enumerate(p["pics"]) if k)
+            shots_ = [(f'{p["code"]}{"abcdefgh"[k]}', d) for k, d in enumerate(p["pics"]) if k]
+            if p.get("captions"):  # nothing cropped: one height, each as wide as its own shape
+                rest = "".join(f'<figure>{full_size(pic(code, d, path, "../", "natural"), code)}<figcaption>{d}</figcaption></figure>' for code, d in shots_)
+            else:
+                rest = "".join(pic(code, d, path, "../") for code, d in shots_)
             nxt = (f'<a href="{ps[i + 1]["slug"]}.html">Next: {ps[i + 1]["title"]}</a>' if i + 1 < len(ps) else "")
             # a compact page is for getting somewhere fast: no large picture in the header
             compact = p.get("compact")
@@ -380,7 +470,7 @@ def project_pages():
 <div class="band{" slim" if compact else ""}"><div class="wrap"><div><a class="back" href="../index.html#{ch}">Back to {c["title"]}</a><h1>{p["title"]}</h1><p class="intro">{p["lede"]}</p></div>
 {"" if compact else first_pic(p, "../", p.get("header_class") or ("natural" if p.get("natural") else ""))}</div></div>
 <div class="wrap">{f'<dl class="facts">{facts}</dl>' if facts else ""}
-<div class="story">{"".join(secs)}{f'<div class="gallery">{rest}</div>' if rest else ""}</div></div>
+<div class="story">{"".join(secs)}{f'<div class="{"shots" if p.get("captions") else "gallery"}">{rest}</div>' if rest else ""}</div></div>
 </article>
 <div class="next"><div class="wrap"><a href="../index.html#{ch}">Back to {c["title"]}</a>{nxt}</div></div>""", f"project {ch}")
 
@@ -414,21 +504,6 @@ def chapter(ch, html):
 <div class="wrap">{html}</div></section>"""
 
 
-def board_table():
-    b = {x["n"]: x for x in C.BOARDS}
-    out = ('<table class="boards"><thead><tr><th class="num" scope="col">No.</th><th scope="col">Board</th><th scope="col">What it does</th>'
-           '<th class="r" scope="col">Layers</th><th class="r" scope="col">Size</th></tr></thead>')
-    for group, ns in C.BOARD_GROUPS:
-        out += f'<tbody><tr><th colspan="5" scope="rowgroup">{group}</th></tr>'
-        for n in ns:
-            x = b[n]
-            size = f'{mm(x["size"][0][0])} × {mm(x["size"][0][1])} mm' if len(x["size"]) == 1 else "3 sizes"
-            out += (f'<tr class="b" data-n="{n}"><td class="num">{n}</td><th scope="row"><a href="projects/{x["slug"]}.html">{x["title"]}</a></th>'
-                    f'<td>{x["purpose"]}</td><td class="r">{x["layers"]}</td><td class="r">{size}</td></tr>')
-        out += "</tbody>"
-    return out + "</table>"
-
-
 def home():
     cards = "".join(
         f'<a class="card {k}" href="#{k}"><div class="shot">{pic(*c["card_pic"], "index.html")}<p class="sum">{c["hover"]}</p></div>'
@@ -450,8 +525,8 @@ def home():
                     + block("Production and field support", f'<div class="split">{defs(C.FIELD_ALSO)}{pic(*C.FIELD_ALSO_PIC, "index.html")}</div>'))
 
     virtus = chapter("virtus", block("Actuation", tile("actuator-control-box", True))
-                     + block("Circuit boards", scale_boards() + board_table(),
-                             "Sixteen KiCad layouts between September and November 2026, ~380 components in total.")
+                     + block("Circuit boards", board_gestalt(),
+                             "Fifteen KiCad layouts between September and November 2026, ~370 components in total. Select a board to open it.")
                      + block("Manufacturing and test", tiles(["sheet-metal-enclosures", "burn-in-tool"], "two"))
                      + block("Assembly and validation", f'<div class="split">{defs(C.VIRTUS_MAKING)}{pic(*C.VIRTUS_MAKING_PIC, "index.html")}</div>')
                      + block("Parts library and inventory", f'<div class="split"><p>{C.VIRTUS_INVENTORY}</p>{pic(*C.VIRTUS_INVENTORY_PIC, "index.html")}</div>'))

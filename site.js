@@ -14,13 +14,6 @@ if (chapters.length) {
   links.forEach((a) => document.body.classList.contains(a.className) && a.setAttribute("aria-current", "true"));
 }
 
-// Board table and scale drawing highlight each other.
-document.querySelectorAll("[data-n]").forEach((el) => {
-  const set = (on) => document.querySelectorAll(`.scale [data-n="${el.dataset.n}"]`).forEach((b) => b.classList.toggle("on", on));
-  el.addEventListener("mouseenter", () => set(true));
-  el.addEventListener("mouseleave", () => set(false));
-});
-
 // Escape goes to the root: the top of the home page, from anywhere on the site.
 addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.defaultPrevented) return;
