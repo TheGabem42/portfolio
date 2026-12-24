@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local helper: crops the old boards and the new safety board out of one photo, outlines and
-names each piece in the same color on both, and saves photos/2.1d.jpg (before) and 2.1e.jpg (after)."""
+names each piece in the same color on both, and saves photos/2.1d.jpg (before) and 2.1e.jpg (after).
+Also saves 2.1a.jpg, the cover: the new board turned on its side, 16:10, with upright labels."""
 from PIL import Image, ImageDraw, ImageFont
 from import_photos import HERE, SRC, load
 
@@ -41,22 +42,48 @@ def font(size):
 
 photo = load(SRC / PHOTO).convert("RGB")
 k = photo.width / 2000
-for code, s in SHOTS.items():
-    im = photo.crop(tuple(int(v * k) for v in s["box"]))
-    im = im.resize((s["width"], round(im.height * s["width"] / im.width)), Image.LANCZOS)
+
+
+def render(code, box, width, size, pieces, turn=False):
+    im = photo.crop(tuple(int(v * k) for v in box))
+    im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    spot = lambda x, y: (x, y)
+    if turn:  # quarter turn clockwise; outlines and label centers turn with the photo
+        height = im.height
+        im = im.transpose(Image.Transpose.ROTATE_270)
+        spot = lambda x, y: (height - y, x)
     d = ImageDraw.Draw(im)
-    f = font(s["size"])
-    for color, outline, _ in s["pieces"]:
-        ring = outline + outline[:2]
+    f = font(size)
+    for color, outline, _ in pieces:
+        ring = [spot(*p) for p in outline + outline[:2]]
         d.line(ring, fill=INK, width=14, joint="curve")
         d.line(ring, fill=color, width=8, joint="curve")
-    for color, _, labels in s["pieces"]:  # labels last, so no outline crosses one
+    for color, _, labels in pieces:  # labels last, so no outline crosses one
         for text, x, y in labels:
-            w, pad = d.textlength(text, font=f), s["size"] * .35
-            d.rounded_rectangle((x - w / 2 - pad, y - s["size"] * .72, x + w / 2 + pad, y + s["size"] * .72), 10,
+            x, y = spot(x, y)
+            lines, pad = text.split("\n"), size * .35
+            w = max(d.textlength(line, font=f) for line in lines)
+            half = size * (.72 + .55 * (len(lines) - 1))
+            d.rounded_rectangle((x - w / 2 - pad, y - half, x + w / 2 + pad, y + half), 10,
                                 fill=color, outline=INK, width=3)
-            d.text((x, y), text, font=f, fill=INK, anchor="mm")
+            for i, line in enumerate(lines):
+                d.text((x, y + size * 1.1 * (i - (len(lines) - 1) / 2)), line, font=f, fill=INK, anchor="mm")
     clean = Image.new("RGB", im.size)  # drop all metadata
     clean.paste(im)
     clean.save(HERE / "photos" / f"{code}.jpg", quality=86, optimize=True, progressive=True)
     print(code, clean.size)
+
+
+for code, s in SHOTS.items():
+    render(code, **s)
+
+# the cover uses the same outlines on a slightly taller crop, so it comes out 16:10 once turned
+after = SHOTS["2.1e"]
+left, top, right, bottom = after["box"]
+extra = round((right - left) * 1.6) - (bottom - top)
+above = extra // 2
+shift = above * after["width"] / (right - left)
+# the lower "Power out" piece is narrow once turned, so its name takes two lines
+moved = [(c, [(x, y + shift) for x, y in o], [("Power\nout" if (t, y) == ("Power out", 1255) else t, x, y + shift) for t, x, y in l])
+         for c, o, l in after["pieces"]]
+render("2.1a", (left, top - above, right, bottom + extra - above), after["width"], 64, moved, turn=True)

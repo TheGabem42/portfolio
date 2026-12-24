@@ -312,13 +312,13 @@ PROJECTS = [
 
     dict(slug="safety-board", chapter="fsae", code="2.1", title="Safety board",
          lede="Three safety circuits (BSPD, latch and TSSI) and the car's power distribution on one board, consolidated in a single week over winter break.",
-         header_class="natural board",  # a cut-out render, shown whole with nothing behind it
+         natural=True,  # show the header photo uncropped
          facts=[("Board area", "67% smaller"), ("Components", "170"), ("Layers", "4"), ("Design time", "1 week")],
-         pics=["Assembled safety board, three-quarter view"],
+         pics=["The safety board with each function outlined: BSPD, latch, TSSI, power out, DC-DC converter, speaker amp and CCM helper"],
          sections=[
              ("Why", "<p>A late chassis change to pass the FSAE template check left far less room for the low-voltage electronics. Brake plausibility (BSPD), fault latching, status lights (TSSI) and power distribution each had their own board, and they no longer fit.</p>"),
-             ("My scope", "<ul><li>The first latch design, which I then handed off.</li>"
-                          "<li>The layout that puts the safety circuits and the DC-DC converter on one board.</li>"
+             ("My scope", "<ul><li>The layout that puts the safety circuits and the DC-DC converter on one board.</li>"
+                          "<li>Respecified several components for tighter packaging.</li>"
                           "<li>Its connectors and how they meet the harness.</li>"
                           "<li>The CCM helper: sensor connectors, filtering, a local ground and an amp module.</li></ul>"
                           "<p>Teammates designed the BSPD and TSSI circuits and the latch that is on the board now.</p>"),
@@ -328,7 +328,8 @@ PROJECTS = [
                  ("What I did", ["Completed the layout of 3 existing circuits and the DC-DC converter as a single dense 4-layer board.",
                                  "Designed around bulkheads and connector destinations, not connector functions.",
                                  "Keyed the shutdown connectors so a wiring mistake cannot bypass the safety loop.",
-                                 "Added hardware low-pass filters to reduce sensor noise."]),
+                                 "Added hardware low-pass filters to reduce sensor noise.",
+                                 "Added a speaker amp module, which worked."]),
                  ("Result", ["Fits in the car after the chassis change.",
                              "Board area down 67%, from ~43,900 to 14,500 mm².",
                              "A single connector for each bulkhead.",
@@ -347,7 +348,7 @@ PROJECTS = [
              ("# The finished board", [("@sb_board", None)]),
              ("# My first latch design", [
                  ("What I did", "<p>I designed the first latch using SR latches, tested it on a breadboard and then built a soldered version.</p>"),
-                 ("What came next", "<p>I passed the project to another member, who eventually redesigned it using relays. That is the latch on the board today.</p>"),
+                 ("What came next", "<p>I passed the project to another member, who eventually redesigned it using simpler DPST relays. That is the latch on the board today.</p>"),
                  ("@sb_latch", None),
              ]),
          ]),

@@ -239,7 +239,6 @@ figcaption { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--q
 .boardswap .keys { display: none; }
 .mods figure { margin-top: 16px; max-width: 560px; }
 .boardswap figure figcaption { margin: 0 0 8px; color: var(--ink); font-weight: 650; }
-.pic.board { background: none; border-radius: 0; }
 .boardswap table { width: 100%; max-width: 920px; margin-top: 24px; border-collapse: collapse; line-height: 1.45; }
 .boardswap th, .boardswap td { text-align: left; vertical-align: top; padding: 9px 16px 9px 0; border-bottom: 1px solid var(--line); }
 .boardswap thead th { color: var(--accent); }
@@ -259,18 +258,23 @@ figcaption { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--q
 .sbswap .pair { align-items: start; max-width: 1000px; }
 .sbswap a { display: block; }
 .sbswap .note { margin-top: 10px; color: var(--quiet); font-size: 15px; }
-.ccm { min-width: 0; } /* lets the wide diagram scroll on a phone */
-.sbwires .say { margin-top: 14px; max-width: 62ch; color: var(--ink); font-size: 1.15rem; }
-@media (max-width: 800px) { .sbwires .pair figure + figure { width: 100%; } }
-.ccm figcaption { font-size: 15px; color: var(--quiet); margin-top: 8px; }
+.ccmpair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 20px; max-width: 1000px; }
+.ccm figcaption { margin-bottom: 8px; color: var(--ink); font-weight: 650; }
+.ccm .note { margin-top: 10px; color: var(--quiet); font-size: 15px; }
+.ccm svg { display: block; width: 100%; height: auto; }
+.ccm svg text { font: 400 14px var(--font); fill: var(--body); }
+.ccm svg text.strong { font-weight: 650; fill: var(--ink); }
+.ccm svg text.soft { fill: var(--quiet); }
 .ccm svg rect { fill: var(--tint); stroke: var(--line); }
-.ccm svg rect.part { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.ccm svg rect.part { fill: #fff; stroke: #c2410c; stroke-width: 2; }
 .ccm svg .w { fill: none; stroke: var(--ink); stroke-width: 2; }
 .ccm svg .quiet { stroke: var(--me); stroke-width: 3.5; }
-.ccm svg .load { stroke: #c2410c; stroke-width: 7; }
+.ccm svg .load { stroke: #c2410c; stroke-width: 6; }
+.ccm svg .arrow { fill: #7c2d12; }
 .ccm svg circle { fill: var(--ink); }
 .ccm svg text.q { fill: var(--me); font-weight: 650; }
 .ccm svg text.l { fill: #c2410c; font-weight: 650; }
+@media (max-width: 800px) { .ccmpair { grid-template-columns: 1fr; } }
 
 /* ---------- footer */
 .foot { background: var(--ink); color: #d5dde4; font-size: 16px; }

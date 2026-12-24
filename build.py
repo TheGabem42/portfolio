@@ -282,21 +282,31 @@ def sb_wires(where):
 
 
 def sb_ccm(where):
-    """Why the CCM helper has its own ground."""
+    """The same wiring twice: sensors sharing the pump return, then with their own ground."""
+    text = lambda x, y, t, cls="": f'<text class="{cls}" x="{x}" y="{y}" text-anchor="middle">{t}</text>'
     wire = lambda d, cls="": f'<path class="w {cls}" d="{d}"/>'
-    box = lambda x, w, name: f'<rect x="{x}" y="14" width="{w}" height="232" rx="6"/><text class="strong" x="{x + w / 2}" y="34" text-anchor="middle">{name}</text>'
-    svg = (box(4, 92, "Sensors") + box(196, 250, "Safety board") + box(590, 106, "CCM")
-           + wire("M446 62 H590") + '<text x="518" y="54" text-anchor="middle">power</text>'
-           + wire("M96 106 H300") + '<rect class="part" x="300" y="98" width="44" height="16"/>' + wire("M344 106 H590")
-           + wire("M250 106 v22") + wire("M236 128 H264") + wire("M236 137 H264") + wire("M250 137 v29")
-           + wire("M96 166 H612", "quiet") + wire("M446 218 H612", "load") + wire("M612 166 v52")
-           + "".join(f'<circle cx="{x}" cy="{y}" r="4"/>' for x, y in ((250, 106), (250, 166), (612, 218)))
-           + '<text x="322" y="90" text-anchor="middle">sensor signal + filter</text>'
-           + '<text class="q" x="322" y="186" text-anchor="middle">local ground: signal current only</text>'
-           + '<text class="l" x="518" y="238" text-anchor="middle">power return: pump current</text>')
-    return ('<figure class="draw ccm">'
-            f'<svg viewBox="0 0 700 250" role="img" aria-label="Sensor signals use a local ground to the CCM, separate from the return that carries pump current">{svg}</svg>'
-            '<figcaption>One sensor line shown. The two returns only meet at the CCM.</figcaption></figure>')
+    box = lambda x, w, name: f'<rect x="{x}" y="8" width="{w}" height="264" rx="6"/>' + text(x + w / 2, 30, name, "strong")
+    figs = ""
+    for fixed, title, alt in (
+            (False, "The problem: shared return", "Sensors share the return that carries pump current, so the CCM reads the signal minus the voltage drop along that wire"),
+            (True, "The fix: local ground", "Sensors have their own ground wire to the CCM, so the drop on the pump return is no longer in the signal")):
+        end = 338 if fixed else 318  # where the power return starts, at the CCM
+        svg = (box(2, 80, "Sensor") + box(122, 140, "Safety board") + box(318, 100, "CCM")
+               + wire("M262 62 H318") + text(290, 54, "power")
+               + wire("M82 112 H318") + text(192, 104, "sensor signal")
+               + wire("M82 170 H338 v44" if fixed else "M82 170 H192 v44", "quiet" if fixed else "")
+               + wire(f"M{end} 214 H308", "load") + wire("M272 214 H192", "load")
+               + '<rect class="part" x="272" y="206" width="36" height="16"/>'
+               + '<path class="arrow" d="M224 214 l14 -9 v18 z"/>'
+               + f'<circle cx="{338 if fixed else 192}" cy="214" r="5"/>'
+               + text(290, 196, "drop") + text(192, 240, "board ground", "soft")
+               + text(250, 263, "pump current on the return", "l")
+               + (text(192, 162, "local ground", "q") + text(368, 134, "reads the") + text(368, 151, "true signal", "q") if fixed
+                  else text(368, 134, "reads signal") + text(368, 151, "minus drop", "l")))
+        figs += (f'<figure><figcaption>{title}</figcaption>'
+                 f'<svg viewBox="0 0 420 280" role="img" aria-label="{alt}">{svg}</svg></figure>')
+    return (f'<div class="ccm"><div class="ccmpair">{figs}</div>'
+            '<p class="note">"Drop" is pump current times the resistance of the return wire. One sensor shown.</p></div>')
 
 
 def sb_board(where):
@@ -363,7 +373,7 @@ def project_pages():
             compact = p.get("compact")
             page(path, f'{p["title"]} | {C.NAME}', re.sub("<[^>]+>", "", p["lede"]), f"""<article>
 <div class="band{" slim" if compact else ""}"><div class="wrap"><div><a class="back" href="../index.html#{ch}">Back to {c["title"]}</a><h1>{p["title"]}</h1><p class="intro">{p["lede"]}</p></div>
-{"" if compact else first_pic(p, "../", p.get("header_class") or ("natural" if p.get("natural") else ""))}</div></div>
+{"" if compact else first_pic(p, "../", "natural" if p.get("natural") else "")}</div></div>
 <div class="wrap">{f'<dl class="facts">{facts}</dl>' if facts else ""}
 <div class="story">{"".join(secs)}{f'<div class="gallery">{rest}</div>' if rest else ""}</div></div>
 </article>
