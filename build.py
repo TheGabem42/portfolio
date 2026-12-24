@@ -378,7 +378,7 @@ def project_pages():
             compact = p.get("compact")
             page(path, f'{p["title"]} | {C.NAME}', re.sub("<[^>]+>", "", p["lede"]), f"""<article>
 <div class="band{" slim" if compact else ""}"><div class="wrap"><div><a class="back" href="../index.html#{ch}">Back to {c["title"]}</a><h1>{p["title"]}</h1><p class="intro">{p["lede"]}</p></div>
-{"" if compact else first_pic(p, "../", "natural" if p.get("natural") else "")}</div></div>
+{"" if compact else first_pic(p, "../", p.get("header_class") or ("natural" if p.get("natural") else ""))}</div></div>
 <div class="wrap">{f'<dl class="facts">{facts}</dl>' if facts else ""}
 <div class="story">{"".join(secs)}{f'<div class="gallery">{rest}</div>' if rest else ""}</div></div>
 </article>

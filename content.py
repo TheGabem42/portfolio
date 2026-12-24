@@ -365,8 +365,8 @@ PROJECTS = [
     dict(slug="high-voltage-board", chapter="fsae", code="2.2", title="High-voltage board",
          lede="I refreshed a teammate's precharge board into the one board inside the battery: precharge, ready-to-move, high-voltage fusing and CAN.",
          facts=[("Footprint", "56% smaller"), ("Voltage sense noise", "60 to 3 Vpp"), ("Sense SNR at 420 V", "17 to 43 dB"), ("Inline fuses", "7 down to 2"), ("Components", "150")],
-         pics=["The new board installed in this year's battery"],
-         natural=True,  # show the header photo uncropped
+         pics=["3D render of my refreshed high-voltage board"],
+         header_class="natural cut",  # a transparent render: uncropped, with no box behind it
          sections=[
              ("@hvb_fixes", None),
              ("@hvb_after", None),
