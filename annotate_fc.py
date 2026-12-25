@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Local helper: the labeled pictures on the flight controller and navigation pages.
+
+    python3 annotate_fc.py            photos only
+    python3 annotate_fc.py --board    also re-render the input module's two sides from KiCad
+"""
+import re, subprocess, sys, tempfile
+from pathlib import Path
+from PIL import Image, ImageDraw
+from annotate_hvb import S, BLUE, WHITE, arrow, box, font, layer, merge, rounded, save, stroke
+from import_photos import SRC, load
+
+CAD = SRC.parent / "VM/001 Electrical/FC input module/FC input module.kicad_pcb"
+LIB = Path.home() / "Library/CloudStorage/OneDrive-VirtusMaritime (12-21-26 20:35)/Virtus Maritime-VM Dev - Documents/001 External Design/Virtus PCB components Lib/appdata"
+CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
+
+
+def tag(d, center, text, size=34):
+    """A blue label with white lettering."""
+    f = font(size)
+    w, h = d.textlength(text, font=f) / S + 36, size + 26
+    x, y = center
+    box(d, (x - w / 2, y - h / 2, x + w / 2, y + h / 2))
+    d.text((x * S, y * S), text, font=f, fill=WHITE, anchor="mm")
+
+
+def photo(src, crop, width, code, arrows=(), outlines=(), tags=(), big=1.0):
+    """Positions are pixels in the finished picture."""
+    im = load(SRC / src)
+    if crop:
+        im = im.crop(crop)
+    im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS).convert("RGBA")
+    over, d = layer(im.size)
+    for loop in outlines:
+        stroke(d, rounded(loop), width=8, closed=True)
+    for start, tip in arrows:
+        arrow(d, start, tip, width=round(7 * big), halo=round(4 * big), head=(34 * big, 16 * big))
+    for center, text, *size in tags:
+        tag(d, center, text, *(size or [round(34 * big)]))
+    merge(im, over)
+    save(im, code)
+
+
+# ------------------------------------------------------------------ input module, both sides
+# outlines of each function, in board mm (from the footprint positions in the KiCad file)
+FRONT = [("Bulkheads", [(103.5, 45.3), (150.5, 45.3), (150.5, 94.6), (127.5, 94.6), (127.5, 70.3), (103.5, 70.3)], "top", 125),
+         ("CAN isolator", [(156.5, 45.3), (177.6, 45.3), (177.6, 70.3), (156.5, 70.3)], "bottom", 167),
+         ("Isolated RS-232", [(179.6, 45.3), (199.8, 45.3), (199.8, 79), (179.6, 79)], "top", 190)]
+BACK = [("Power input", [(78.2, 43), (105.8, 43), (105.8, 69), (124.2, 69), (124.2, 95.4), (78.2, 95.4)], "top", 92),
+        ("Bulkheads", [(107, 59), (146, 59), (146, 81), (126.2, 81), (126.2, 68.3), (107, 68.3)], "top", 133),
+        ("CAN isolator", [(151.6, 45.6), (178.3, 45.6), (178.3, 94.8), (151.6, 94.8)], "top", 165),
+        ("Isolated RS-232", [(179.6, 61.5), (199.7, 61.5), (199.7, 87.6), (179.6, 87.6)], "bottom", 189)]
+EDGE = (77.97, 42.37, 199.45, 96.03)  # board outline, mm
+MARGIN = 100
+
+
+def render(pcb, side, out):
+    subprocess.run([CLI, "pcb", "render", "-D", f"MYCO_PARTS_DIR={LIB}", "-w", "2400", "-h", "1300", "--side", side, "--quality", "high",
+                    "--background", "transparent", "--zoom", "0.86", "-o", str(out), str(pcb)], check=True, capture_output=True)
+    return Image.open(out).convert("RGBA")
+
+
+def module_side(side, regions, code):
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        full = render(CAD, side, tmp / "full.png")
+        full.putalpha(full.getchannel("A").point(lambda v: v if v > 210 else 0))  # a flat view needs no floor shadow
+        bare = tmp / "bare.kicad_pcb"  # no parts: its silhouette is the board outline, which fixes the mm scale
+        bare.write_text(re.sub(r'\n\t\t\(model "[^"]*".*?\n\t\t\)', "", CAD.read_text(), flags=re.S))
+        l, t, r, b = render(bare, side, tmp / "bare.png").getchannel("A").point(lambda v: 255 if v > 200 else 0).getbbox()
+    scale = (r - l) / (EDGE[2] - EDGE[0])
+    fl, ft, fr, fb = full.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
+    frame = (min(fl, l) - MARGIN, min(ft, t) - MARGIN, max(fr, r) + MARGIN, max(fb, b) + MARGIN)  # room for labels
+    under = Image.new("RGBA", full.size, (0, 0, 0, 0))  # dark behind the board, so drill holes do not show the page
+    ImageDraw.Draw(under).rectangle((l + 3, t + 3, r - 3, b - 3), fill=(22, 38, 28, 255))
+    under.alpha_composite(full)
+    im = under.crop(frame)
+    mirrored = side == "bottom"  # seen from underneath, left and right swap
+
+    def px(x, y):
+        dx = (EDGE[2] - x) if mirrored else (x - EDGE[0])
+        return (l - frame[0] + dx * scale, t - frame[1] + (y - EDGE[1]) * scale)
+
+    over, d = layer(im.size)
+    for name, loop, where, at in regions:
+        stroke(d, rounded([px(*p) for p in loop], r=14), width=7, closed=True)
+    for name, loop, where, at in regions:
+        x = px(at, 0)[0]
+        ys = [px(*p)[1] for p in loop]
+        edge = min(ys) if where == "top" else max(ys)
+        y = MARGIN * .42 if where == "top" else im.height - MARGIN * .42
+        stroke(d, [(x, y), (x, edge)], width=6, halo=3)
+        tag(d, (x, y), name, 36)
+    merge(im, over)
+    im.thumbnail((1400, 1400), Image.LANCZOS)
+    save(im, code, "webp")
+
+
+if __name__ == "__main__":
+    # the flight controller box on 12 October: where wires are spliced
+    photo("Virtus/FC/IMG_7528.HEIC", None, 1200, "4.12c", big=1.5,  # shown narrow on the page
+          arrows=[((150, 700), (272, 726)), ((252, 1085), (369, 888)), ((845, 1145), (948, 1012))],
+          tags=[((100, 690), "Splice"), ((225, 1130), "Splice"), ((820, 1190), "Splice")])
+    # the converter it replaced, on a screw-terminal adapter
+    photo("pics/VM/old RS232 to TTL.jpeg", (620, 300, 2487, 1700), 1400, "4.12d",
+          outlines=[[(537, 700), (855, 700), (855, 990), (537, 990)]],
+          arrows=[((1000, 870), (864, 850))], tags=[((1170, 870), "Screw terminals", 40)])
+    # the enclosure the CAN isolator board removed, and version 1 of the navigation breakout beside it
+    photo("pics/VM/INS breakout, CAN isolator.png", None, 1312, "4.10c",
+          outlines=[[(204, 154), (603, 98), (657, 127), (660, 387), (251, 431), (208, 395)]],
+          tags=[((470, 55), "Old CAN isolator box: 213 × 118 × 54 mm", 30)],
+          arrows=[((430, 80), (415, 122))])
+    photo("pics/VM/INS breakout, CAN isolator.png", None, 1312, "4.9d",
+          outlines=[[(905, 108), (1085, 86), (1100, 110), (1105, 392), (920, 400), (900, 375)]],
+          tags=[((760, 45), "Version 1 of the breakout", 30)], arrows=[((850, 70), (930, 100))])
+    if "--board" in sys.argv:
+        module_side("top", FRONT, "4.7c")
+        module_side("bottom", BACK, "4.7d")

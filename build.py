@@ -142,12 +142,15 @@ def step(s, where):
         return f"<figure>{img}</figure>"
 
     renders, photos = s.get("renders", []), s.get("photos", [])
+    pair = "".join(figure(p, "natural") for p in s.get("compare", []))  # two pictures side by side
+    pair = f'<div class="compare">{pair}</div>' if pair else ""
     spec = ""
     if "n" in s:
         x = next(x for x in C.BOARDS if x["n"] == s["n"])
         spec = f'<p class="spec">{mm(x["size"][0][0])} × {mm(x["size"][0][1])} mm · {x["layers"]} layers · {x["parts"]} components</p>'
     when = f'<p class="when">{s["when"]}</p>' if "when" in s else ""
-    say = f'<div class="say">{when}<h2>{s["title"]}</h2>{body_html(s["text"])}{spec}</div>'
+    callout = f'<p class="callout"><b>{s["callout"][0]}</b> {s["callout"][1]}</p>' if "callout" in s else ""
+    say = f'<div class="say">{when}<h2>{s["title"]}</h2>{body_html(s["text"])}{spec}{callout}</div>'
     art, kind = "", "plain"
     if renders:
         kind = "row" if len(renders) > 2 else "split"
@@ -158,11 +161,13 @@ def step(s, where):
         shots_ = f'<div class="shots"{h}>{shots_}</div>'
         if s.get("side"):
             kind = "split"
-    return f'<div class="step {kind}" id="{s["id"]}">{say}{art}{shots_}</div>'
+    return f'<div class="step {kind}" id="{s["id"]}">{say}{art}{pair}{shots_}</div>'
 
 
 def timeline(stops):
-    return '<ol class="timeline">' + "".join(f'<li><span>{when}</span><a href="#{to}">{name}</a></li>' for when, name, to in stops) + "</ol>"
+    items = "".join(f'<li><span>{when}</span><a href="#{to}">{name}<img src="../{stamp(f"photos/boards/{pic_}.webp")}" width="520" height="390" alt=""></a></li>'
+                    for when, name, to, pic_ in stops)
+    return f'<ol class="timeline">{items}</ol>'
 
 
 def burnin_figure():
@@ -407,7 +412,25 @@ def shore_box(where):
             f'<p class="note">{C.SHORE_RENDER_NOTE}</p></div></div>')
 
 
-BLOCKS = {"@shore_who": shore_who, "@shore_board": shore_board,"@shore_box": shore_box, "@bms_poster": bms_poster,"@sb_swap": sb_swap, "@sb_wires": sb_wires, "@sb_ccm": sb_ccm, "@sb_board": sb_board, "@sb_latch": sb_latch, "@hvb_after": hvb_after, "@hvb_fixes": hvb_fixes, "@hvb_boards": hvb_boards, "@hvb_mods": hvb_mods, "@table": evo_table, "@slide": debrief_slide, "@michigan": michigan,
+def tc_blocks(where):
+    """How the trickle charger fits together: one charger board feeding a balance board and adapter per battery."""
+    board = lambda name, title, text: (f'<div class="node"><img src="../{stamp(f"photos/boards/{name}.webp")}" width="520" height="390" alt="">'
+                                       f"<b>{title}</b><span>{text}</span></div>")
+    box = lambda title, text: f'<div class="node box"><b>{title}</b><span>{text}</span></div>'
+    wire = lambda label: f'<div class="wire"><span>{label}</span></div>'
+
+    def branch(n, cls=""):
+        return (f'<div class="branch {cls}">{wire("25.2 V")}{board("bms", f"Balance board {n}", "Balances and protects the cells; ideal diode blocks backfeed")}'
+                f'{wire("cell taps B0 to B6")}{board("adapter", "Magnetic adapter", "Snaps the battery onto the lead")}'
+                f'{wire("balance lead")}{box(f"6S battery {n}", "Drone battery")}</div>')
+
+    return ('<div class="blocks"><h2>How it works</h2><div class="flow">'
+            f'<div class="source">{box("Power supply", "18 to 32 V")}{wire("")}{board("charger", "Charger board", "One DC-DC converter: constant current, then constant voltage")}</div>'
+            f'<div class="branches">{branch(1)}{branch(2, "more")}</div></div>'
+            '<p class="note">The dashed row shows the stacking: each extra battery adds a balance board and adapter in parallel, not another DC-DC converter. Batteries in parallel share the charger\'s 2 A.</p></div>')
+
+
+BLOCKS = {"@tc_blocks": tc_blocks, "@shore_who": shore_who, "@shore_board": shore_board,"@shore_box": shore_box, "@bms_poster": bms_poster,"@sb_swap": sb_swap, "@sb_wires": sb_wires, "@sb_ccm": sb_ccm, "@sb_board": sb_board, "@sb_latch": sb_latch, "@hvb_after": hvb_after, "@hvb_fixes": hvb_fixes, "@hvb_boards": hvb_boards, "@hvb_mods": hvb_mods, "@table": evo_table, "@slide": debrief_slide, "@michigan": michigan,
           "@forms": esf_forms, "@schematics": esf_schematics}
 
 
