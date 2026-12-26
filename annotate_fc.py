@@ -54,13 +54,14 @@ EDGE = (77.97, 42.37, 199.45, 96.03)  # board outline, mm
 MARGIN = 100
 
 
-def render(pcb, side, out):
+def render(pcb, side, out, spin=0):
     subprocess.run([CLI, "pcb", "render", "-D", f"MYCO_PARTS_DIR={LIB}", "-w", "2400", "-h", "1300", "--side", side, "--quality", "high",
-                    "--background", "transparent", "--zoom", "0.86", "-o", str(out), str(pcb)], check=True, capture_output=True)
+                    "--background", "transparent", "--zoom", "0.86", "--rotate", f"0,0,{spin}", "-o", str(out), str(pcb)], check=True, capture_output=True)
     return Image.open(out).convert("RGBA")
 
 
-def module_side(side, regions, code):
+def module_side(side, regions, code, turned=False):
+    """turned: the board is shown rotated 180 degrees, to put its logo the right way up."""
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         full = render(CAD, side, tmp / "full.png")
@@ -75,16 +76,21 @@ def module_side(side, regions, code):
     ImageDraw.Draw(under).rectangle((l + 3, t + 3, r - 3, b - 3), fill=(22, 38, 28, 255))
     under.alpha_composite(full)
     im = under.crop(frame)
+    if turned:
+        im = im.rotate(180)
     mirrored = side == "bottom"  # seen from underneath, left and right swap
 
     def px(x, y):
         dx = (EDGE[2] - x) if mirrored else (x - EDGE[0])
-        return (l - frame[0] + dx * scale, t - frame[1] + (y - EDGE[1]) * scale)
+        at = (l - frame[0] + dx * scale, t - frame[1] + (y - EDGE[1]) * scale)
+        return (im.width - at[0], im.height - at[1]) if turned else at
 
     over, d = layer(im.size)
     for name, loop, where, at in regions:
         stroke(d, rounded([px(*p) for p in loop], r=14), width=7, closed=True)
     for name, loop, where, at in regions:
+        if turned:
+            where = "bottom" if where == "top" else "top"
         x = px(at, 0)[0]
         ys = [px(*p)[1] for p in loop]
         edge = min(ys) if where == "top" else max(ys)
@@ -96,11 +102,27 @@ def module_side(side, regions, code):
     save(im, code, "webp")
 
 
+# ------------------------------------------------------------------ bulkhead board, both sides
+BULKHEADS = SRC.parent / "VM/001 Electrical/Flight Controller Bulkheads/Flight Controller Bulkheads.kicad_pcb"
+SPIN = {"top": 90, "bottom": 90}  # the board is tall; lay it on its side
+
+
+def bulkhead_side(side, code):
+    with tempfile.TemporaryDirectory() as tmp:
+        im = render(BULKHEADS, side, Path(tmp) / "full.png", SPIN[side])
+    im.putalpha(im.getchannel("A").point(lambda v: v if v > 210 else 0))
+    l, t, r, b = im.getchannel("A").getbbox()
+    im = im.crop((l - 20, t - 20, r + 20, b + 20))
+    im.thumbnail((1200, 1200), Image.LANCZOS)
+    save(im, code, "webp")
+
+
 if __name__ == "__main__":
-    # the flight controller box on 12 October: where wires are spliced
-    photo("Virtus/FC/IMG_7528.HEIC", None, 1200, "4.12c", big=1.5,  # shown narrow on the page
-          arrows=[((150, 700), (272, 726)), ((252, 1085), (369, 888)), ((845, 1145), (948, 1012))],
-          tags=[((100, 690), "Splice"), ((225, 1130), "Splice"), ((820, 1190), "Splice")])
+    # the flight controller box as it was: where wires are spliced, and the external DC-DC converter
+    photo("Virtus/FC/IMG_7528.HEIC", None, 1200, "4.12c", big=1.4,
+          arrows=[((168, 1085), (322, 758)), ((262, 1085), (369, 892)), ((845, 1145), (948, 1012)),
+                  ((95, 372), (40, 582))],
+          tags=[((215, 1130), "Splices"), ((820, 1190), "Splice"), ((245, 330), "External DC-DC")])
     # the converter it replaced, on a screw-terminal adapter
     photo("pics/VM/old RS232 to TTL.jpeg", (620, 300, 2487, 1700), 1400, "4.12d",
           outlines=[[(537, 700), (855, 700), (855, 990), (537, 990)]],
@@ -115,4 +137,6 @@ if __name__ == "__main__":
           tags=[((760, 45), "Version 1 of the breakout", 30)], arrows=[((850, 70), (930, 100))])
     if "--board" in sys.argv:
         module_side("top", FRONT, "4.7c")
-        module_side("bottom", BACK, "4.7d")
+        module_side("bottom", BACK, "4.7d", turned=True)
+        bulkhead_side("top", "4.8d")
+        bulkhead_side("bottom", "4.8e")
