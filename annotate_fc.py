@@ -124,9 +124,10 @@ if __name__ == "__main__":
                   ((95, 372), (40, 582))],
           tags=[((215, 1130), "Splices"), ((820, 1190), "Splice"), ((245, 330), "External DC-DC")])
     # the converter it replaced, on a screw-terminal adapter
-    photo("pics/VM/old RS232 to TTL.jpeg", (620, 300, 2487, 1700), 1400, "4.12d",
-          outlines=[[(537, 700), (855, 700), (855, 990), (537, 990)]],
-          arrows=[((1000, 870), (864, 850))], tags=[((1170, 870), "Screw terminals", 40)])
+    photo("pics/VM/old RS232 to TTL.jpeg", (620, 100, 2487, 1700), 1400, "4.12d",
+          outlines=[[(537, 850), (855, 850), (855, 1140), (537, 1140)], [(698, 144), (948, 144), (948, 222), (698, 222)]],
+          arrows=[((1000, 1020), (864, 1000)), ((1045, 190), (958, 184))],
+          tags=[((1170, 1020), "Screw terminals", 40), ((1190, 195), "Dupont connectors", 40)])
     # the enclosure the CAN isolator board removed, and version 1 of the navigation breakout beside it
     photo("pics/VM/INS breakout, CAN isolator.png", None, 1312, "4.10c",
           outlines=[[(204, 154), (603, 98), (657, 127), (660, 387), (251, 431), (208, 395)]],

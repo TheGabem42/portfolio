@@ -65,6 +65,8 @@ def section(head, body, where, level=2):
     """A heading beside its answer. "# Title" is a full-width heading with its own sections under it."""
     if head == "@step":
         return step(body, where)
+    if head == "@group":
+        return group(body, where)
     if head == "@timeline":
         return timeline(body)
     if head in BLOCKS:
@@ -150,7 +152,8 @@ def step(s, where):
         spec = f'<p class="spec">{mm(x["size"][0][0])} × {mm(x["size"][0][1])} mm · {x["layers"]} layers · {x["parts"]} components</p>'
     when = f'<p class="when">{s["when"]}</p>' if "when" in s else ""
     callout = f'<p class="callout"><b>{s["callout"][0]}</b> {s["callout"][1]}</p>' if "callout" in s else ""
-    say = f'<div class="say">{when}<h2>{s["title"]}</h2>{body_html(s["text"])}{spec}{callout}</div>'
+    level = s.get("level", 2)
+    say = f'<div class="say">{when}<h{level}>{s["title"]}</h{level}>{body_html(s["text"])}{spec}{callout}</div>'
     art, kind = "", "plain"
     if renders:
         kind = "row" if len(renders) > 2 else "split"
@@ -162,6 +165,12 @@ def step(s, where):
         if s.get("side"):
             kind = "split"
     return f'<div class="step {kind}" id="{s["id"]}">{say}{art}{pair}{shots_}</div>'
+
+
+def group(s, where):
+    """Several steps that are one story, under a shared heading."""
+    head = f'<header><p class="when">{s["when"]}</p><h2>{s["title"]}</h2></header>'
+    return f'<div class="part group" id="{s["id"]}">{head}{"".join(step(x, where) for x in s["steps"])}</div>'
 
 
 def timeline(stops):
