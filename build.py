@@ -548,11 +548,10 @@ def home():
     fsae = chapter("fsae", block("Projects", tiles(["ampeater-evo", "safety-board", "high-voltage-board", "competition-debriefs", "custom-bms", "esf"]))
                    + block("Also on the team", defs(C.FSAE_ALSO)))
 
-    proto = C.FIELD_PROTOTYPE
     field = chapter("field", block("Design", tile("shore-power", True))
                     + block("Testing and validation", tiles(["gps", "lidar-noise", "robot-shutdowns"]),
                             "Two of these started with a theory about the cause that the measurements did not support.")
-                    + block("Rapid prototyping", f'<div class="wide">{pic(*proto["pic"], "index.html")}<div><h4>{proto["title"]}</h4><p>{proto["text"]}</p></div></div>')
+                    + block("Rapid prototyping", tile("humanoid-backpack", True))
                     + block("Repair", tile("board-repair", True))
                     + block("Production and field support", f'<div class="split">{defs(C.FIELD_ALSO)}{pic(*C.FIELD_ALSO_PIC, "index.html")}</div>'))
 

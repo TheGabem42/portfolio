@@ -279,12 +279,6 @@ MICHIGAN_OUTCOME = "Two inspection stickers in the program's first EV entry. A t
 MICHIGAN_PIC = ("2.3e", "The team with the car at FSAE Michigan")
 
 # ---------------------------------------------------------------- Field AI
-FIELD_PROTOTYPE = dict(
-    title="Humanoid backpack payload",
-    text=("A stakeholder needed our payload on a humanoid robot. I collected the requirements, repackaged the "
-          "electronics into a backpack, and shipped it in under a week."),
-    pic=("3b", "Payload electronics opened up inside the backpack, compute and antenna visible"),
-)
 FIELD_ALSO = [
     ("Deployment support", "Supported the deployment team on site with customers, and hauled equipment to test sites and demos."),
     ("Off-road test days", "Drove the chase vehicle behind an autonomous side-by-side, recovered it when needed, mounted its PTZ camera, and kept the vehicles and test trailer in working order."),
@@ -487,14 +481,26 @@ PROJECTS = [
              ("@shore_box", None),
          ]),
     dict(slug="gps", chapter="field", code="3.2", title="GPS accuracy",
-         lede="Finding out why the payloads could not hold a usable position, then building the fix into four of them.",
+         lede="Our payloads could not hold a usable position. I traced it to the USB cameras, then fixed it with fiber cables and shielding.",
          facts=[("GNSS covariance", "30+ m to under 1 m"), ("Payloads built", "4"), ("Build rate", "1 to 2 per week")],
-         pics=["Payload on the outdoor test bench with foil shielding fitted during tuning", "Sketch of the star-ground scheme between shield, plate and robot body", "Reported covariance before and after the fix", "Finished GPS payload mounted on the robot"],
+         pics=["Me tuning a GPS payload on an outdoor test bench, with foil shielding over its front camera"],
          sections=[
              ("Why", "<p>The project called for navigating by GPS waypoints, and reported covariance was above 30 m. Until that was fixed, the software team could not move forward.</p>"),
-             ("Finding the cause", "<p>I set up outdoors with a payload on the bench and worked quickly through antennas, ground planes, shield placement and grounding. The cause was interference from the payload's USB 3 cameras.</p>"),
-             ("The fix", ["Fabricated shielding and ground planes.", "Tied the shields back to the chassis at a single star point.", "Turned the rough prototype into a build that could be repeated, then made and tuned four."]),
-             ("Result", "<p>All four payloads reported under 1 m consistently.</p>"),
+             ("@step", dict(id="antennas", title="Antennas and ground planes",
+                 text=["Specced and experimented with various antennas.",
+                       "Fabricated metal ground planes to go under them, and tried different shapes and positions."],
+                 photos=[("3.2c", "Two antennas on different ground planes, with a third plate being tried by hand")], side=True)),
+             ("@step", dict(id="cameras", title="Biggest findings: USB cameras, fiber and shielding",
+                 text=["I tracked the interference down to the payload's USB 3 cameras. USB 3 is a known source of radio noise.",
+                       "Replaced the copper USB cables with fiber. Copper can radiate noise along its whole length, while fiber carries the data as light.",
+                       "Added shielding."],
+                 photos=[("3.2d", "Foil shielding over the front camera during testing, below the GPS antenna")], side=True)),
+             ("@step", dict(id="grounding", title="Grounding, and what I know now",
+                 text=["I bonded the plates and cameras to the robot body, scraping off paint where the contact had to be good, and ran a wire from there to electrical ground.",
+                       "I now recognize that the connection to electrical ground was not needed. A ground plane works by being a conductive surface under the antenna, whether or not it is wired to the circuit's ground."],
+                 photos=[("3.2b", "My grounding sketch from the time. Orange: bolted through paint (weak ground). Pink: bolted with the paint removed (strong ground). "
+                                  "Green: ground wire. Magenta: shielded USB cable. Blue: RealSense cameras.")], h=520)),
+             ("Result", "<p>I turned the prototype into a repeatable build, then made and tuned four payloads. All four consistently reported under 1 m.</p>"),
          ]),
     dict(slug="lidar-noise", chapter="field", code="3.3", title="LiDAR noise",
          lede="The working theory was electrical noise on the power bus. Measurements pointed somewhere else.",
@@ -515,6 +521,20 @@ PROJECTS = [
              ("The test", ["Loaded the battery with an electronic load and measured how far its voltage sagged.", "Took the test outside with the robot as well as on the bench.", "Watched the battery's own temperature readings throughout."]),
              ("What it was", "<p>The supply could deliver more current than the payload needed. The shutdowns came from a temperature sensor inside the robot that its interface does not show to the user.</p>"),
              ("Result", "<p>The sensor belongs to the robot, so we could not change it. Knowing the real limit still ended the search for a power fault that was not there.</p>"),
+         ]),
+    dict(slug="humanoid-backpack", chapter="field", code="3.6", title="Humanoid backpack payload",
+         lede="A stakeholder needed our payload on a humanoid robot. I repackaged the electronics into a backpack and shipped it in under a week.",
+         facts=[("Requirements to shipped", "Under 1 week"), ("Worked", "Independently")],
+         pics=["The backpack open on the bench, with the payload enclosure's cover off"],
+         sections=[
+             ("What I did", ["Collected the requirements from the stakeholder.",
+                             "Repackaged the payload electronics into a backpack.",
+                             "Ran it on my own, from requirements to delivery."]),
+             ("@step", dict(id="inside", title="What is inside",
+                 text=["The payload computer, power distribution board, network switch and cooling fans, in one enclosure.",
+                       "A cellular router.",
+                       "An antenna, in the white housing."],
+                 photos=[("3.6b", "The same backpack with the enclosure closed up")], side=True, h=520)),
          ]),
     dict(slug="board-repair", chapter="field", code="3.5", title="Power board debugging and repair",
          lede="Keeping payloads shipping by repairing power distribution boards (PDBs) when replacements were scarce.",
