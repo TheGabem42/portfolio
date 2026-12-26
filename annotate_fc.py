@@ -3,8 +3,10 @@
 
     python3 annotate_fc.py            photos only
     python3 annotate_fc.py --board    also re-render the input module's two sides from KiCad
+    python3 annotate_fc.py --nav      only the navigation breakout page
 """
-import re, subprocess, sys, tempfile
+import re, subprocess, sys, tempfile, zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image, ImageDraw
 from annotate_hvb import S, BLUE, WHITE, arrow, box, font, layer, merge, rounded, save, stroke
@@ -117,7 +119,68 @@ def bulkhead_side(side, code):
     save(im, code, "webp")
 
 
+# ------------------------------------------------------------------ navigation breakout
+NAV = SRC.parent / "VM/001 Electrical/INS Breakout"
+PX = 10  # pixels per mm, the same for both versions so they compare at true size
+NAV_FRAME = (1260, 940)
+# version: (KiCad backup or None for the current file, board width in mm, code, x of the board's left edge, [(label, label center, arrow tip)])
+# positions are pixels in the finished picture
+NAV_BOARDS = [
+    ("INS Breakout-backups/INS Breakout-2026-10-01_111425.zip", 78.5, "4.9c", 450, [
+        ("RS-232", (130, 300), (297, 300)), ("No power connector", (200, 470), (442, 470)), ("Ethernet", (130, 640), (325, 640)),
+        ("24 terminals", (865, 100), (865, 212))]),
+    (None, 52.02, "4.9f", 485, [
+        ("RS-232", (150, 210), (320, 210)), ("Power", (150, 470), (320, 470)), ("Ethernet", (150, 755), (355, 755)),
+        ("12 terminals", (815, 895), (815, 788))]),
+]
+
+
+def nav_board(spec):
+    backup, wide, code, left, notes = spec
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        pcb = NAV / "INS Breakout.kicad_pcb"
+        if backup:
+            with zipfile.ZipFile(NAV / backup) as z:
+                (tmp / "v1.kicad_pcb").write_bytes(z.read("INS Breakout.kicad_pcb"))
+            pcb = tmp / "v1.kicad_pcb"
+        full = render(pcb, "top", tmp / "full.png")
+        full.putalpha(full.getchannel("A").point(lambda v: v if v > 210 else 0))
+        bare = tmp / "bare.kicad_pcb"
+        bare.write_text(re.sub(r'\n\t\t\(model "[^"]*".*?\n\t\t\)', "", pcb.read_text(), flags=re.S))
+        l, t, r, b = render(bare, "top", tmp / "bare.png").getchannel("A").point(lambda v: 255 if v > 200 else 0).getbbox()
+    k = PX * wide / (r - l)
+    full = full.resize((round(full.width * k), round(full.height * k)), Image.LANCZOS)
+    im = Image.new("RGBA", NAV_FRAME, (0, 0, 0, 0))
+    im.paste(full, (left - round(l * k), NAV_FRAME[1] // 2 - round((t + b) / 2 * k)))
+    over, d = layer(im.size)
+    for text, at, tip in notes:
+        arrow(d, at, tip, width=7, halo=4, head=(32, 15))
+    for text, at, tip in notes:
+        tag(d, at, text, 36)
+    merge(im, over)
+    save(im, code, "webp")
+
+
+def nav():
+    # version 1 opened up, with the power connector that was added by hand
+    photo("Virtus/INS/IMG_7478.HEIC", (224, 560, 2688, 3248), 1200, "4.9d", big=1.15,
+          arrows=[((420, 165), (728, 145))], tags=[((275, 175), "Added by hand: power", 38)])
+    photo("Virtus/INS/16 INS Breakout Box V2 installed (photo).jpeg", None, 1080, "4.9b",  # the file name says V2, the box is version 1
+          arrows=[((620, 60), (795, 152)), ((290, 590), (437, 494))], tags=[((600, 60), "Navigation sensor", 28), ((275, 600), "Version 1", 28)], big=.8)
+    im = load(SRC / "pics/VM/INS breakout built.tiff").rotate(165, expand=True, resample=Image.BICUBIC)  # lettering the right way up
+    save(im.crop(NAV_BENCH).convert("RGBA"), "4.9e")
+    with ThreadPoolExecutor(2) as ex:
+        list(ex.map(nav_board, NAV_BOARDS))
+
+
+NAV_BENCH = (500, 235, 1290, 1775)
+
+
 if __name__ == "__main__":
+    if "--nav" in sys.argv:
+        nav()
+        sys.exit()
     # the flight controller box as it was: where wires are spliced, and the external DC-DC converter
     photo("Virtus/FC/IMG_7528.HEIC", None, 1200, "4.12c", big=1.4,
           arrows=[((168, 1085), (322, 758)), ((262, 1085), (369, 892)), ((845, 1145), (948, 1012)),
@@ -128,14 +191,11 @@ if __name__ == "__main__":
           outlines=[[(537, 850), (855, 850), (855, 1140), (537, 1140)], [(698, 144), (948, 144), (948, 222), (698, 222)]],
           arrows=[((1000, 1020), (864, 1000)), ((1045, 190), (958, 184))],
           tags=[((1170, 1020), "Screw terminals", 40), ((1190, 195), "Dupont connectors", 40)])
-    # the enclosure the CAN isolator board removed, and version 1 of the navigation breakout beside it
+    # the enclosure the CAN isolator board removed
     photo("pics/VM/INS breakout, CAN isolator.png", None, 1312, "4.10c",
           outlines=[[(204, 154), (603, 98), (657, 127), (660, 387), (251, 431), (208, 395)]],
           tags=[((470, 55), "Old CAN isolator box: 213 × 118 × 54 mm", 30)],
           arrows=[((430, 80), (415, 122))])
-    photo("pics/VM/INS breakout, CAN isolator.png", None, 1312, "4.9d",
-          outlines=[[(905, 108), (1085, 86), (1100, 110), (1105, 392), (920, 400), (900, 375)]],
-          tags=[((760, 45), "Version 1 of the breakout", 30)], arrows=[((850, 70), (930, 100))])
     if "--board" in sys.argv:
         module_side("top", FRONT, "4.7c")
         module_side("bottom", BACK, "4.7d", turned=True)
